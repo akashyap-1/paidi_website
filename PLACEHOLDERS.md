@@ -17,7 +17,7 @@ How placeholders work: a string in `src/content/site.ts` that starts with `TODO:
 |---|---|---|---|
 | `brand.emailPending` | [108](src/content/site.ts#L108) | Set PUBLIC_CONTACT_EMAIL, e.g. hello@yourdomain.com | Email address to come |
 | `ctaBand.headline` | [283](src/content/site.ts#L283) | Closing call-to-action headline, used on every page | Have a workflow that eats your week? |
-| `seo.tagline` | [686](src/content/site.ts#L686) | Tagline for the shared social preview image | Practical AI for small teams. |
+| `seo.tagline` | [688](src/content/site.ts#L688) | Tagline for the shared social preview image | Practical AI for small teams. |
 
 ### Home (`/`)
 

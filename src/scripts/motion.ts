@@ -139,11 +139,29 @@ function initRail(): void {
     if (section) observer.observe(section);
   });
 
-  // The rail sits over the navy footer at the very bottom: fade it out there.
+  // The rail stays out of the way over the home hero (it would sit on the
+  // skyline) and over the navy footer at the very bottom.
+  const covered = { hero: false, footer: false };
+  const sync = () => rail.toggleAttribute('data-hidden', covered.hero || covered.footer);
+  const hero = document.querySelector('[data-hero]');
+  if (hero) {
+    covered.hero = true;
+    sync();
+    new IntersectionObserver(
+      ([entry]) => {
+        covered.hero = Boolean(entry && entry.intersectionRatio > 0.3);
+        sync();
+      },
+      { threshold: [0, 0.3, 0.6] },
+    ).observe(hero);
+  }
   const footer = document.querySelector('footer');
   if (footer) {
     new IntersectionObserver(
-      ([entry]) => rail.toggleAttribute('data-hidden', Boolean(entry?.isIntersecting)),
+      ([entry]) => {
+        covered.footer = Boolean(entry?.isIntersecting);
+        sync();
+      },
       { rootMargin: '0px 0px -55% 0px' },
     ).observe(footer);
   }

@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import satori from 'satori';
 import sharp from 'sharp';
-import { brand, seo } from '../content/site';
+import { brand, hero, seo } from '../content/site';
 import { plain } from '../lib/placeholder';
 
 const require = createRequire(import.meta.url);
@@ -35,13 +35,11 @@ export const GET: APIRoute = async () => {
     {
       width: WIDTH,
       height: HEIGHT,
+      boxSizing: 'border-box',
       display: 'flex',
       flexDirection: 'column',
       justifyContent: 'space-between',
-      padding: '72px 80px',
-      backgroundColor: '#ffffff',
-      backgroundImage: 'radial-gradient(rgba(31,78,121,0.16) 1.5px, transparent 1.5px)',
-      backgroundSize: '32px 32px',
+      padding: '64px 72px',
       color: '#12283b',
       fontFamily: 'Figtree',
     },
@@ -51,17 +49,17 @@ export const GET: APIRoute = async () => {
         el(
           'div',
           { display: 'flex', fontFamily: 'IBM Plex Mono', fontSize: 20, letterSpacing: '0.04em', color: '#1f4e79' },
-          '// PHILADELPHIA, PA',
+          `// ${brand.city.toUpperCase()}`,
         ),
       ]),
       el(
         'div',
-        { display: 'flex', fontSize: 92, fontWeight: 600, lineHeight: 0.98, letterSpacing: '-0.02em', maxWidth: 940 },
+        { display: 'flex', fontSize: 96, fontWeight: 600, lineHeight: 0.98, letterSpacing: '-0.02em', maxWidth: 820 },
         plain(seo.tagline),
       ),
       el('div', { display: 'flex', alignItems: 'center', fontFamily: 'IBM Plex Mono', fontSize: 20, letterSpacing: '0.04em' }, [
         el('div', { display: 'flex', width: 10, height: 10, borderRadius: 5, backgroundColor: '#38729b', marginRight: 14 }),
-        el('div', { display: 'flex', color: '#1f4e79' }, 'HUMAN-IN-THE-LOOP: ALWAYS'),
+        el('div', { display: 'flex', color: '#1f4e79' }, hero.hud.human),
       ]),
     ],
   );
@@ -76,6 +74,13 @@ export const GET: APIRoute = async () => {
     ],
   });
 
-  const png = await sharp(Buffer.from(svg)).png().toBuffer();
+  // The dot grid is drawn here and the type is laid over it.
+  const dots: string[] = [];
+  for (let y = 16; y < HEIGHT; y += 32) {
+    for (let x = 16; x < WIDTH; x += 32) dots.push(`<circle cx="${x}" cy="${y}" r="1.4"/>`);
+  }
+  const ground = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}"><rect width="100%" height="100%" fill="#ffffff"/><g fill="rgba(31,78,121,0.2)">${dots.join('')}</g></svg>`;
+  const type = await sharp(Buffer.from(svg)).resize(WIDTH, HEIGHT).png().toBuffer();
+  const png = await sharp(Buffer.from(ground)).composite([{ input: type }]).png().toBuffer();
   return new Response(new Uint8Array(png), { headers: { 'Content-Type': 'image/png' } });
 };

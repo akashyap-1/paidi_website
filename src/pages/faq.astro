@@ -26,7 +26,7 @@ const jsonLd =
 ---
 
 <Base title={seo.pages.faq.title} description={seo.pages.faq.description} jsonLd={jsonLd}>
-  <PageHero path="FAQ" headline={faqPage.headline} accent={faqPage.headlineAccent} measure="9em" />
+  <PageHero headline={faqPage.headline} accent={faqPage.headlineAccent} measure="9em" />
 
   <section class="section faq-section">
     <div class="wrap faq-grid">
@@ -75,15 +75,19 @@ const jsonLd =
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 24px;
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid var(--color-line);
+  }
+  .faq-nav li {
+    border-bottom: 1px solid var(--color-line);
   }
   .faq-nav-link {
-    display: inline-flex;
+    display: flex;
     align-items: baseline;
     gap: 12px;
     min-height: 44px;
-    padding: 10px 0;
+    padding: 12px 0;
+    white-space: nowrap;
     font-weight: 500;
     color: var(--color-navy-900);
     transition: color 0.3s var(--ease);
@@ -113,16 +117,7 @@ const jsonLd =
       position: sticky;
       top: calc(var(--header-h) + 40px);
     }
-    .faq-nav ul {
-      display: grid;
-      gap: 0;
-      border-top: 1px solid var(--color-line);
-    }
-    .faq-nav li {
-      border-bottom: 1px solid var(--color-line);
-    }
     .faq-nav-link {
-      width: 100%;
       padding: 14px 0;
     }
   }

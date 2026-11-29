@@ -17,7 +17,7 @@ const { tone = 'dark', size = 28 } = Astro.props;
 ---
 
 <span class:list={['logo', `logo-${tone}`]} style={`--logo-size:${size}px`}>
-  <span class="logo-mark" aria-hidden="true">LOGO</span>
+  <span class="logo-mark" aria-hidden="true"></span>
   <span class="logo-word">{brand.name}</span>
 </span>
 
@@ -43,6 +43,10 @@ const { tone = 'dark', size = 28 } = Astro.props;
     font-weight: 500;
     letter-spacing: 0;
     line-height: 1;
+  }
+  /* Drawn in CSS so the placeholder word is not part of the link text. */
+  .logo-mark::before {
+    content: "LOGO";
   }
   .logo-word {
     font-weight: 700;

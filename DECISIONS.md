@@ -77,7 +77,10 @@ Each stage is pushed to `main` on GitHub when it is done.
 - **Tablet hero.** Between 768 and 1099px the skyline frame is larger and anchored to the right so the towers stay in view, and the foreground layer is dropped along with the HUD labels. Below 768px the particle count is 40% of desktop; tablets use 70%.
 - **HUD labels need room.** They appear from 1100px up.
 - **Section labels use an `h2`** where there is no separate headline (FAQ groups, Services groups, "Other members"), so the heading outline stays logical.
-- **Interior pages have a mono path line** (`// PAIDI / SERVICES`) above the headline for wayfinding. Not in the brief; it uses the brief's meta-line style.
+- **Ice is the field wherever frosted cards sit** (the service groups, the team section, the Contact columns). The brief names `--ice-50` for section backgrounds, and a frosted card on pure white has nothing to separate it from the ground. Page heroes, the logo strip, the process, advisors, FAQ and privacy sections stay white.
+- **The footer button says "Pick a time"** rather than repeating the "Book an intro call" headline directly above it. The headline is the brief's wording.
+- **Contact column labels are `OPTION_01` and `OPTION_02`** so they do not repeat the two headings beneath them word for word.
+- **The scroll rail is hidden over the home hero** so it never sits on the skyline, and again over the footer.
 - **The Contact page has no CTA band,** since it is where every CTA leads.
 
 ### Performance and accessibility

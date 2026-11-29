@@ -394,6 +394,25 @@ const at = (point: { x: number; y: number }) => `left:${(point.x / VIEW.w) * 100
     }
   }
 
+  @media (min-width: 1600px) {
+    .approval-card {
+      width: 312px;
+      padding: 18px 20px 20px;
+    }
+    .approval-text {
+      font-size: 15.5px;
+      margin-top: 10px;
+    }
+    .approval-btn {
+      height: 30px;
+      padding: 0 14px;
+      font-size: 13px;
+    }
+    .approval-actions {
+      margin-top: 14px;
+    }
+  }
+
   @media (min-width: 1100px) {
     .stage-hud {
       display: block;

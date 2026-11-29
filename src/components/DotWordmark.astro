@@ -35,6 +35,12 @@ const height = matrix.rows * PITCH;
     height: auto;
     fill: rgba(213, 230, 242, 0.25);
   }
+  /* On phones each dot is under a pixel wide, so it needs more presence to read. */
+  @media (max-width: 640px) {
+    .dotmark {
+      fill: rgba(213, 230, 242, 0.5);
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .dotmark g {
       transition: opacity 0.7s var(--ease);

@@ -28,7 +28,7 @@ function resolve(link: { label: string; href: string }): FooterLink {
       <div class="top-cta">
         <a href={url('/')} class="footer-home" aria-label={`${brand.name} home`}><Logo tone="light" /></a>
         <h2 class="display-section footer-headline">{footer.headline}</h2>
-        <Button href={cta.primary.href} variant="on-navy" arrow>{cta.primary.label}</Button>
+        <Button href={cta.primary.href} variant="on-navy" arrow>{footer.button}</Button>
       </div>
 
       <nav class="columns" id="footer-nav" aria-label="Footer">

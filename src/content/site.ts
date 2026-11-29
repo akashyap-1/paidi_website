@@ -211,7 +211,7 @@ export const process: ProcessStep[] = [
 export const ethics = {
   label: 'AI ethics',
   /** Written in the brief; not a placeholder. */
-  headline: "You don't have to worry about AI ethics.",
+  headline: "You don’t have to worry about AI ethics.",
   because: 'TODO[Home teaser. One sentence that starts with "Because", team to write]: Because we have already decided where a person stays in charge.',
   /** Three points for the home page teaser. */
   teaser: [
@@ -295,7 +295,7 @@ export const servicesPage = {
   worksWithLabel: 'Works with',
   worksWith: ['Google Workspace', 'Microsoft 365', 'Slack', 'Zoom', 'HubSpot', 'Zapier', 'Notion'],
   callout: {
-    text: "Don't see your workflow?",
+    text: "Don’t see your workflow?",
     link: { label: 'Tell us about it', href: '/contact/#message' },
   },
 };
@@ -538,7 +538,7 @@ export const contactPage = {
   headline: 'TODO[Contact page headline]: Tell us what eats your week.',
   headlineAccent: 'eats your week.',
   book: {
-    label: 'Book an intro call',
+    label: 'Option_01',
     headline: 'Book an intro call',
     line: 'TODO[Contact page, one line under "Book an intro call"]: A short call, no preparation needed.',
     showTimes: 'Show available times',
@@ -548,7 +548,7 @@ export const contactPage = {
     pendingCta: 'Email us to book',
   },
   message: {
-    label: 'Send a message',
+    label: 'Option_02',
     headline: 'Send a message',
     line: 'TODO[Contact page, one line under "Send a message"]: Tell us about the workflow and a person will reply by email.',
   },
@@ -646,6 +646,8 @@ export const notFound = {
 
 export const footer = {
   headline: 'Book an intro call',
+  /** Deliberately not the same words as the headline above it. */
+  button: 'Pick a time',
   columns: [
     {
       title: 'Company',
