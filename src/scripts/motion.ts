@@ -109,62 +109,73 @@ function initReveals(): void {
   flashes.forEach((el) => flashObserver.observe(el));
 }
 
-/** Right-edge section rail on long pages: marks the section in view. */
-function initRail(): void {
-  const rail = document.querySelector<HTMLElement>('[data-rail]');
-  if (!rail || !('IntersectionObserver' in window)) return;
-  const links = Array.from(rail.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
-  const byId = new Map<string, HTMLAnchorElement>();
-  links.forEach((link) => byId.set(link.hash.slice(1), link));
+/**
+ * Section navigation that follows the scroll position. Used by the right-edge
+ * rail on long pages and by the FAQ's category list.
+ *
+ * The current section is the last one whose top has passed a line 35% of the
+ * way down the viewport, so the marker changes when a section actually takes
+ * over the screen, not when its first pixel appears.
+ */
+function initSpies(): void {
+  const navs = Array.from(document.querySelectorAll<HTMLElement>('[data-spy]'));
+  if (!navs.length) return;
 
-  const setActive = (id: string) => {
-    links.forEach((link) => {
-      const active = link.hash.slice(1) === id;
-      link.classList.toggle('is-active', active);
-      if (active) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-    });
-  };
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const footer = document.querySelector<HTMLElement>('footer');
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) setActive(entry.target.id);
-      }
-    },
-    { rootMargin: '-45% 0px -50% 0px', threshold: 0 },
-  );
-  byId.forEach((_link, id) => {
-    const section = document.getElementById(id);
-    if (section) observer.observe(section);
+  const spies = navs.map((nav) => {
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
+    const sections = links
+      .map((link) => ({ link, section: document.getElementById(link.hash.slice(1)) }))
+      .filter((item): item is { link: HTMLAnchorElement; section: HTMLElement } => Boolean(item.section));
+    return { nav, sections, isRail: nav.hasAttribute('data-rail') };
   });
 
-  // The rail stays out of the way over the home hero (it would sit on the
-  // skyline) and over the navy footer at the very bottom.
-  const covered = { hero: false, footer: false };
-  const sync = () => rail.toggleAttribute('data-hidden', covered.hero || covered.footer);
-  const hero = document.querySelector('[data-hero]');
-  if (hero) {
-    covered.hero = true;
-    sync();
-    new IntersectionObserver(
-      ([entry]) => {
-        covered.hero = Boolean(entry && entry.intersectionRatio > 0.3);
-        sync();
-      },
-      { threshold: [0, 0.3, 0.6] },
-    ).observe(hero);
-  }
-  const footer = document.querySelector('footer');
-  if (footer) {
-    new IntersectionObserver(
-      ([entry]) => {
-        covered.footer = Boolean(entry?.isIntersecting);
-        sync();
-      },
-      { rootMargin: '0px 0px -55% 0px' },
-    ).observe(footer);
-  }
+  const update = () => {
+    const line = window.innerHeight * 0.35;
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+
+    for (const { nav, sections, isRail } of spies) {
+      let current = sections[0];
+      for (const item of sections) {
+        if (item.section.getBoundingClientRect().top <= line) current = item;
+      }
+      // At the very end of the page the last section may be too short to reach the line.
+      if (atBottom) {
+        const last = sections[sections.length - 1];
+        if (last && last.section.getBoundingClientRect().top < window.innerHeight) current = last;
+      }
+      for (const item of sections) {
+        const active = item === current;
+        item.link.classList.toggle('is-active', active);
+        if (active) item.link.setAttribute('aria-current', 'true');
+        else item.link.removeAttribute('aria-current');
+      }
+
+      if (isRail) {
+        // The rail steps aside wherever it would sit on something: the home
+        // hero's skyline, and the navy footer.
+        const rail = nav.getBoundingClientRect();
+        const overHero = Boolean(hero && hero.getBoundingClientRect().bottom > rail.top - 24);
+        const overFooter = Boolean(footer && footer.getBoundingClientRect().top < rail.bottom + 32);
+        nav.toggleAttribute('data-hidden', overHero || overFooter);
+      }
+    }
+  };
+
+  let ticking = false;
+  const request = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      update();
+    });
+  };
+  update();
+  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', request, { passive: true });
 }
 
 /** Smooth open and close for <details> accordions. Works without JS as a plain disclosure. */
@@ -206,7 +217,7 @@ function init(): void {
   window.__motion = true;
   initHeader();
   initReveals();
-  initRail();
+  initSpies();
   initAccordions();
 }
 

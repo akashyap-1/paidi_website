@@ -77,11 +77,11 @@ const portraitWidth = variant === 'lead' ? 640 : 420;
     {
       hasLinkedIn ? (
         <a class="linkedin" href={person.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${name} on LinkedIn`}>
-          <Icon name="linkedin" size={18} />
+          <Icon name="linkedin" size={22} />
         </a>
       ) : (
         <span class="linkedin linkedin-off" role="link" aria-disabled="true" aria-label={`${name} on LinkedIn (link to come)`}>
-          <Icon name="linkedin" size={18} />
+          <Icon name="linkedin" size={22} />
         </span>
       )
     }
@@ -196,18 +196,22 @@ const portraitWidth = variant === 'lead' ? 640 : 420;
     place-items: center;
     width: 44px;
     height: 44px;
-    margin: -6px -8px 0 0;
+    margin: -4px -6px 0 0;
     color: var(--color-navy-900);
-    border-radius: 4px;
-    transition: color 0.3s var(--ease), background-color 0.3s var(--ease);
+    border: 1px solid var(--color-line-strong);
+    border-radius: 50%;
+    background: var(--color-white);
+    transition: color 0.3s var(--ease), background-color 0.3s var(--ease), border-color 0.3s var(--ease);
   }
   a.linkedin:hover {
-    color: var(--color-blue-500);
-    background: rgba(207, 227, 238, 0.5);
+    color: var(--color-white);
+    background: var(--color-navy-900);
+    border-color: var(--color-navy-900);
   }
+  /* No link yet: still clearly an icon, with a dashed ring to mark it as pending. */
   .linkedin-off {
-    color: var(--color-muted);
-    opacity: 0.55;
+    color: var(--color-navy-700);
+    border-style: dashed;
     cursor: not-allowed;
   }
 

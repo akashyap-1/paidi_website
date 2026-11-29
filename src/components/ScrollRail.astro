@@ -1,5 +1,11 @@
 ---
-/** Fixed right-edge list of the page's sections. Hidden below 1024px. */
+/**
+ * Fixed right-edge section nav for long pages. Hidden below 1024px.
+ * At rest it is only a column of dots in the page gutter, so it never sits on
+ * content. A section's name appears as a small chip when its dot is hovered or
+ * focused. motion.ts marks the current section and hides the rail over the
+ * home hero and the footer.
+ */
 interface Props {
   items: { id: string; label: string }[];
 }
@@ -7,7 +13,7 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<nav class="rail" data-rail aria-label="On this page">
+<nav class="rail" data-rail data-spy aria-label="On this page">
   <ol>
     {
       items.map((item) => (
@@ -30,14 +36,16 @@ const { items } = Astro.props;
     .rail {
       display: block;
       position: fixed;
-      right: clamp(14px, 1.6vw, 28px);
+      /* Centred in the page gutter, clear of the content column. */
+      right: calc(var(--gutter) / 2 - 12px);
       top: 50%;
       transform: translateY(-50%);
       z-index: 40;
-      transition: opacity 0.4s var(--ease);
+      transition: opacity 0.35s var(--ease), visibility 0.35s var(--ease);
     }
     .rail[data-hidden] {
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
     }
   }
@@ -46,26 +54,14 @@ const { items } = Astro.props;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 2px;
     justify-items: end;
   }
   .rail-link {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 12px;
-    min-height: 28px;
-    padding: 2px 0;
-    color: var(--color-muted);
-  }
-  .rail-label {
-    opacity: 0;
-    transform: translateX(6px);
-    transition: opacity 0.35s var(--ease), transform 0.35s var(--ease), color 0.35s var(--ease);
-    background: rgba(255, 255, 255, 0.82);
-    padding: 3px 6px;
-    border-radius: 2px;
-    white-space: nowrap;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 26px;
   }
   .rail-node {
     width: 9px;
@@ -73,22 +69,37 @@ const { items } = Astro.props;
     border-radius: 50%;
     border: 1px solid var(--color-navy-700);
     background: var(--color-white);
-    flex: none;
     transition: background-color 0.35s var(--ease), transform 0.35s var(--ease);
   }
-  .rail:hover .rail-label,
-  .rail:focus-within .rail-label,
-  .rail-link.is-active .rail-label {
-    opacity: 1;
-    transform: none;
-  }
-  .rail-link:hover .rail-label,
-  .rail-link.is-active .rail-label {
-    color: var(--color-navy-900);
+  .rail-link:hover .rail-node {
+    background: var(--color-blue-300);
   }
   .rail-link.is-active .rail-node {
     background: var(--color-navy-900);
-    transform: scale(1.15);
+    border-color: var(--color-navy-900);
+    transform: scale(1.2);
+  }
+  /* The name of a section, shown only for the dot being pointed at. */
+  .rail-label {
+    position: absolute;
+    right: calc(100% + 6px);
+    top: 50%;
+    transform: translate(6px, -50%);
+    padding: 6px 9px;
+    border-radius: 3px;
+    background: var(--color-navy-900);
+    color: var(--color-white);
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), visibility 0.25s var(--ease);
+  }
+  .rail-link:hover .rail-label,
+  .rail-link:focus-visible .rail-label {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
   }
 
   @media print {

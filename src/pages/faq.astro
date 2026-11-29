@@ -26,11 +26,11 @@ const jsonLd =
 ---
 
 <Base title={seo.pages.faq.title} description={seo.pages.faq.description} jsonLd={jsonLd}>
-  <PageHero headline={faqPage.headline} accent={faqPage.headlineAccent} measure="9em" />
+  <PageHero headline={faqPage.headline} accent={faqPage.headlineAccent} measure="9em" object="comcast" />
 
   <section class="section faq-section">
     <div class="wrap faq-grid">
-      <nav class="faq-nav" aria-label="FAQ sections">
+      <nav class="faq-nav" data-spy aria-label="FAQ sections">
         <ul>
           {
             faq.map((group, index) => (
@@ -95,11 +95,20 @@ const jsonLd =
   .faq-nav-link:hover {
     color: var(--color-blue-500);
   }
+  /* The category being read. */
+  .faq-nav-link:global(.is-active) {
+    color: var(--color-blue-500);
+    box-shadow: inset 2px 0 0 var(--color-blue-500);
+    padding-left: 14px;
+  }
+  .faq-nav-link {
+    transition: color 0.3s var(--ease), padding-left 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  }
   .faq-nav-index {
     color: var(--color-blue-500);
   }
   .faq-group + .faq-group {
-    margin-top: clamp(56px, 7vw, 96px);
+    margin-top: clamp(40px, 5vw, 64px);
   }
   .faq-group :global(.faq-group-label) {
     margin-bottom: 8px;

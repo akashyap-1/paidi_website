@@ -10,15 +10,16 @@ import BracketButton from '../components/BracketButton.astro';
 import Timeline from '../components/Timeline.astro';
 import TestimonialCard from '../components/TestimonialCard.astro';
 import CtaBand from '../components/CtaBand.astro';
+import ParticleObject from '../components/ParticleObject.astro';
 import { seo, clients, buildPreview, services, processIntro, ethics, testimonials, brand } from '../content/site';
 import { absoluteUrl } from '../lib/url';
 
 const previewItems = services.flatMap((group) => group.items).slice(0, 4);
 const quotes = testimonials.items.filter((item) => !item.hidden);
+const teaser = ethics.commitments.slice(0, ethics.teaserCount);
 
 const rail = [
   { id: 'top', label: 'Intro' },
-  { id: 'clients', label: 'Clients' },
   { id: 'build', label: 'What we build' },
   { id: 'process', label: 'How we work' },
   { id: 'ethics', label: 'AI ethics' },
@@ -43,7 +44,7 @@ const organization = {
   <section class="clients" id="clients" aria-label={clients.label}>
     <div class="wrap clients-inner">
       <SectionLabel text={clients.label} class="clients-label" />
-      <LogoStrip />
+      <LogoStrip spread />
     </div>
   </section>
 
@@ -55,6 +56,7 @@ const organization = {
         <div class="build-link" data-reveal>
           <BracketButton href={buildPreview.link.href}>{buildPreview.link.label}</BracketButton>
         </div>
+        <ParticleObject shape="cityHall" class="build-object" />
       </div>
       <ul class="build-cards" data-stagger>
         {
@@ -85,9 +87,9 @@ const organization = {
       <p class="ethics-because" data-reveal><Placeholder value={ethics.because} /></p>
       <ol class="ethics-points" data-stagger>
         {
-          ethics.teaser.map((point, index) => (
+          teaser.map((point, index) => (
             <li data-reveal>
-              <p class="mono ethics-index">{`_0${index + 1}`}</p>
+              <p class="mono ethics-index">{`ETHICS_0${index + 1}`}</p>
               <h3 class="title-card"><Placeholder value={point.title} /></h3>
               <p class="ethics-text"><Placeholder value={point.body} /></p>
             </li>
@@ -124,11 +126,15 @@ const organization = {
     background: var(--color-white);
   }
   .clients-inner {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     align-items: center;
     gap: 20px clamp(32px, 6vw, 96px);
-    padding-block: clamp(36px, 4.5vw, 56px);
+    padding-block: clamp(32px, 4vw, 52px);
+  }
+  @media (min-width: 768px) {
+    .clients-inner {
+      grid-template-columns: max-content minmax(0, 1fr);
+    }
   }
   .clients-inner :global(.clients-label) {
     margin-bottom: 0;
@@ -141,6 +147,9 @@ const organization = {
   }
   .build-link {
     margin-top: clamp(20px, 2.4vw, 32px);
+  }
+  .build-grid :global(.build-object) {
+    display: none;
   }
   .build-cards {
     list-style: none;
@@ -178,14 +187,19 @@ const organization = {
     }
     .build-intro {
       position: sticky;
-      top: calc(var(--header-h) + 48px);
+      top: calc(var(--header-h) + 32px);
+    }
+    .build-grid :global(.build-object) {
+      display: block;
+      width: min(100%, 360px);
+      margin-top: 12px;
     }
   }
 
   /* ---------- How we work ---------- */
   .process :global(.process-headline) {
     max-width: 17ch;
-    margin-bottom: clamp(48px, 6vw, 88px);
+    margin-bottom: clamp(40px, 5vw, 64px);
   }
 
   /* ---------- AI ethics ---------- */
@@ -205,7 +219,7 @@ const organization = {
   }
   .ethics-points {
     list-style: none;
-    margin: clamp(48px, 6vw, 88px) 0 clamp(28px, 3vw, 44px);
+    margin: clamp(40px, 5vw, 64px) 0 clamp(20px, 2.4vw, 32px);
     padding: 0;
     display: grid;
     border-top: 1px solid var(--color-line);

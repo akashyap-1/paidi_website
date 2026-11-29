@@ -1,12 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import SkylineSvg from '../components/SkylineSvg.astro';
 import SectionLabel from '../components/SectionLabel.astro';
 import Placeholder from '../components/Placeholder.astro';
 import FrostCard from '../components/FrostCard.astro';
 import HudLabel from '../components/HudLabel.astro';
-import BracketButton from '../components/BracketButton.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { seo, servicesPage, services } from '../content/site';
 
@@ -18,11 +16,7 @@ const groups = services.map((group) => ({
 ---
 
 <Base title={seo.pages.services.title} description={seo.pages.services.description}>
-  <PageHero headline={servicesPage.headline} accent={servicesPage.headlineAccent} subhead={servicesPage.subhead}>
-    <div class="hero-skyline" slot="background" aria-hidden="true">
-      <SkylineSvg id="svc" layers={['far', 'mid']} fit="xMaxYMax slice" />
-    </div>
-  </PageHero>
+  <PageHero headline={servicesPage.headline} accent={servicesPage.headlineAccent} subhead={servicesPage.subhead} object="liberty" />
 
   <div class="groups section-ice">
     {
@@ -38,16 +32,20 @@ const groups = services.map((group) => ({
             <ul class="cards" data-stagger>
               {group.items.map((item, itemIndex) => (
                 <FrostCard as="li" interactive class="card" data-reveal>
-                  {item.hud && itemIndex % 2 === 0 && (
-                    <HudLabel text={item.hud} meta dx={44} dy={38} side="left" class="card-hud" style="left:0;top:58%;" />
+                  {item.hud && itemIndex === 0 && (
+                    <HudLabel text={item.hud} meta dx={40} dy={30} side="left" class="card-hud" style="left:0;top:84%;" />
                   )}
                   <p class="mono card-index">{`BUILD_${item.index}`}</p>
                   <h3 class="title-card">{item.title}</h3>
                   <p class="card-text">{item.description}</p>
-                  <p class="mono mono-sm card-works">
-                    <span class="card-works-label">Works with</span>
-                    {item.worksWith.join(' · ')}
-                  </p>
+                  <div class="mono mono-sm card-works">
+                    <p class="card-works-label">{servicesPage.worksWithLabel}</p>
+                    <ul class="dot-list">
+                      {item.worksWith.map((tool) => (
+                        <li>{tool}</li>
+                      ))}
+                    </ul>
+                  </div>
                 </FrostCard>
               ))}
             </ul>
@@ -60,42 +58,23 @@ const groups = services.map((group) => ({
   <section class="works" aria-label={servicesPage.worksWithLabel}>
     <div class="wrap works-inner">
       <SectionLabel as="h2" text={servicesPage.worksWithLabel} class="works-label" />
-      <ul class="works-list mono mono-lg" data-reveal>
-        {servicesPage.worksWith.map((tool) => <li>{tool}</li>)}
-      </ul>
+      <div class="works-list mono mono-lg" data-reveal>
+        <ul class="dot-list">
+          {servicesPage.worksWith.map((tool) => <li>{tool}</li>)}
+        </ul>
+      </div>
     </div>
   </section>
 
-  <section class="callout-section section-ice">
-    <div class="wrap">
-      <FrostCard class="callout" data-reveal>
-        <h2 class="display-section callout-text">{servicesPage.callout.text}</h2>
-        <BracketButton href={servicesPage.callout.link.href}>{servicesPage.callout.link.label}</BracketButton>
-      </FrostCard>
-    </div>
-  </section>
-
-  <CtaBand />
+  <CtaBand headline={servicesPage.callout.text} message={servicesPage.callout.link} />
 </Base>
 
 <style>
-  .hero-skyline {
-    position: absolute;
-    z-index: -2;
-    right: 0;
-    bottom: 0;
-    width: min(100%, 1100px);
-    height: 100%;
-    opacity: 0.3;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
-  }
-
   .groups {
-    padding-block: clamp(24px, 4vw, 56px);
+    padding-block: clamp(16px, 2.4vw, 32px);
   }
   .group {
-    padding-block: clamp(48px, 6vw, 88px);
+    padding-block: clamp(40px, 5vw, 72px);
   }
   .group + .group {
     border-top: 1px solid var(--color-line);
@@ -138,16 +117,42 @@ const groups = services.map((group) => ({
     line-height: 1.55;
     padding-bottom: 14px;
   }
+  /* Pinned to the bottom of the card, and always tall enough for two lines of
+     tools, so the dividers line up across a row. */
   .card-works {
     margin-top: auto;
     padding-top: 14px;
     border-top: 1px solid var(--color-line);
     color: var(--color-navy-700);
     line-height: 1.6;
+    min-height: calc(14px + 3 * 1.6em);
   }
   .card-works-label {
-    display: block;
     color: var(--color-muted);
+  }
+  /* A list separated by middle dots that never starts or ends a line with one:
+     each item carries its dot in front, and the list is shifted left under a
+     clipping parent so a dot at the start of a line is cut off. */
+  .dot-list {
+    list-style: none;
+    margin: 0 0 0 -1.7em;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .dot-list li {
+    white-space: nowrap;
+  }
+  .dot-list li::before {
+    content: "·";
+    display: inline-block;
+    width: 1.7em;
+    text-align: center;
+    color: var(--color-blue-500);
+  }
+  .card-works,
+  .works-list {
+    overflow: hidden;
   }
   @media (min-width: 640px) {
     .cards {
@@ -176,39 +181,23 @@ const groups = services.map((group) => ({
     background: var(--color-white);
   }
   .works-inner {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    gap: 16px clamp(32px, 6vw, 96px);
+    gap: 12px clamp(32px, 6vw, 96px);
     padding-block: clamp(36px, 4.5vw, 56px);
   }
   .works-inner :global(.works-label) {
     margin-bottom: 0;
   }
+  @media (min-width: 768px) {
+    .works-inner {
+      grid-template-columns: max-content minmax(0, 1fr);
+    }
+  }
   .works-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 0;
     color: var(--color-navy-900);
-  }
-  .works-list li:not(:last-child)::after {
-    content: "·";
-    margin: 0 14px;
-    color: var(--color-blue-500);
-  }
-
-  .callout-section {
-    padding-block: clamp(56px, 7vw, 104px);
-  }
-  .callout-section :global(.callout) {
-    padding: clamp(28px, 4vw, 56px);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px 40px;
+    line-height: 2;
+    min-width: 0;
   }
 </style>

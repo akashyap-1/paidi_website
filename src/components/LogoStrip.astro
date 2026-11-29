@@ -10,13 +10,15 @@ import { url } from '../lib/url';
 interface Props {
   /** "print" drops the hover treatment for the one-pager. */
   variant?: 'web' | 'print';
+  /** Spread the logos evenly across the full width of the container. */
+  spread?: boolean;
 }
 
-const { variant = 'web' } = Astro.props;
+const { variant = 'web', spread = false } = Astro.props;
 const items = clients.items.map((client) => ({ ...client, src: clientLogo(client.logo) }));
 ---
 
-<ul class:list={['logos', `logos-${variant}`]} data-stagger>
+<ul class:list={['logos', `logos-${variant}`, spread && 'logos-spread']} data-stagger>
   {
     items.map((client) => (
       <li data-reveal={variant === 'web' ? '' : undefined}>
@@ -41,6 +43,10 @@ const items = clients.items.map((client) => ({ ...client, src: clientLogo(client
     flex-wrap: wrap;
     align-items: center;
     gap: 20px clamp(28px, 5vw, 72px);
+  }
+  .logos-spread {
+    width: 100%;
+    justify-content: space-evenly;
   }
   .logo-img {
     height: 40px;

@@ -148,3 +148,43 @@ An independent reviewer (a separate agent with no access to the build conversati
 `DESIGN.md` and `.impeccable/design.json` were then written from the finished build by a second agent. Its qualitative wording (the "Cold Light on White" name, colour display names) was derived from the brief without an interview and is provisional. It flagged three things that are deliberate: the 404 headline scrambles because the brief asks for exactly that; HUD labels carry a white text halo so they stay readable over particles (it is a legibility backing, not a second glow); and the scrolled header is frosted as the brief specifies.
 
 Two ceiling notes were also acted on: the approval card is larger from 1600px up, and the footer wordmark is more visible on phones. Two were left: frosted cards read as plain panels on a flat ice ground, and the right half of the process, ethics and CTA sections is empty by design.
+
+## Round 2: founder feedback (2026-11-29)
+
+The founder reviewed the first build and asked for more motion, a live deploy, and a list of layout fixes. Where this feedback differs from the original brief, the feedback wins.
+
+### Motion and 3D
+
+- **The skyline answers the cursor.** Particles within about 150 frame units of the pointer are pushed aside and settle back (near layers move most). It works anywhere over the hero, including over the text, and on touch while a finger is down.
+- **Five 3D particle landmarks** were added, all hand-built from lathes, boxes and lines in `src/lib/object-shapes.ts`: the Liberty Bell (with its crack), City Hall, One and Two Liberty Place, the Ben Franklin Bridge and the Comcast towers. Each assembles when it scrolls into view, turns slowly, leans toward the cursor and parts its points around it.
+- **Where they are:** the bell closes every page in the CTA band and sits in the Contact hero; City Hall is under the "What we can build" heading on Home and in the About hero; Liberty Place is in the Services hero (replacing the faint still skyline the brief specified there); the bridge is in the Approach hero; the Comcast towers are in the FAQ hero. Interior hero objects show from 900px up; the CTA bell shows at every width.
+- **One worker file runs every scene**, so Three.js is still a single download (Home JavaScript is 140KB gzipped, budget 200KB). Objects load only when near the viewport and pause when off screen.
+- **Reduced motion:** the skyline stays the static SVG; each object draws one still frame and ignores the pointer.
+- **The bridge rocks instead of spinning,** because a long object seen end-on disappears.
+
+### Layout
+
+- **Section spacing is tighter.** `--section-y` went from `clamp(84px, 11vw, 156px)` to `clamp(56px, 7vw, 104px)`, below the brief's 120 to 160px, at the founder's request.
+- **Side nav.** It is now a column of dots in the page gutter with no labels at rest; a label appears only for the dot being hovered or focused. It hides over the home hero and over the footer. The current section is the last one whose top has passed a line 35% down the viewport, which replaced an observer that could mark the wrong section. "Clients" was dropped from it (the strip is too short to be a stop).
+- **One call to action per page.** The footer no longer has its own "Book an intro call" heading and button (this drops a line of the original brief). On Services, "Don't see your workflow?" became the closing band's headline instead of a separate card above it. Contact has no closing band.
+- **Footer.** Link labels stay on one line and columns align at the top. "Privacy" appears once, under Resources.
+- **Secondary links are all `[ BRACKETS ]`** now, including the one-pager link. Step numbers are `_01` everywhere, and the one-pager uses the same `BUILD_` and `ETHICS_` numbers as the site.
+- **Hero.** The skyline fades out at both sides and at the ground, and the hero fades into the white section below. The rightmost tower was shortened and the rooftop detail by the approval card removed. The approval card is nearly opaque (0.94) and wider.
+- **Client logos.** The "Trusted by" strip under the hero now spreads its logos across the full width. The same logos also sit at the bottom of the Approach page's process section ("Teams we have worked with"). No separate page was made.
+- **Timeline.** The line runs from the first node to the last and stops.
+- **Services.** "Works with" blocks are pinned to the card bottom with a fixed minimum height, so dividers align across a row. Tool lists use a dot list that cannot start or end a line with a dot. Every group has one HUD note, anchored at the bottom of its first card.
+- **Ethics counts.** Home now shows the first three of the five commitments (the same items, numbered `ETHICS_01` to `03`) with a link reading "Read all five commitments", instead of three separate teaser points.
+- **About.** "Other members" and "Advisors" share one row as two lists of the same kind. LinkedIn icons are larger, navy, and ringed; a dashed ring marks a link that is not set yet.
+- **FAQ.** The category list highlights the group being read. "Cost" moved ahead of "After launch" so the page does not end on a one-question group.
+- **Contact.** The left column now also shows the first three process steps ("What happens next"). The "(optional)" tag matches the other labels.
+- **Approach.** Step titles wrap naturally instead of being balanced into uneven halves.
+
+### Not changed
+
+- **"Jonathon Beschen"** is spelled as in the brief. The feedback suggested it may be "Jonathan"; it needs confirming.
+- **The one-pager's web line** shows the GitHub Pages address until a custom domain is set.
+- **`DESIGN.md`** was written before this round and does not yet describe the 3D objects or the new footer and side nav.
+
+### Deploy
+
+GitHub Pages was enabled at the founder's request (source: GitHub Actions). Every push to `main` now deploys to https://akashyap-1.github.io/paidi_website/.

@@ -122,6 +122,15 @@ export const cta = {
   onePager: { label: 'Download our one-pager', href: '/one-pager/' },
 };
 
+/** Mono captions under the 3D particle landmarks. */
+export const landmarks = {
+  cityHall: 'PHL_01 / City Hall',
+  liberty: 'PHL_02 / Liberty Place',
+  bell: 'PHL_03 / Liberty Bell',
+  bridge: 'PHL_04 / Ben Franklin Bridge',
+  comcast: 'PHL_05 / Comcast towers',
+};
+
 // ---------------------------------------------------------------------------
 // Home
 // ---------------------------------------------------------------------------
@@ -152,6 +161,8 @@ export const hero = {
 
 export const clients = {
   label: 'Trusted by',
+  /** Shown above the same logos at the bottom of the Approach page's process. */
+  approachLabel: 'Teams we have worked with',
   /** Add more clients here. Logos only: no descriptions, links or project details. */
   items: [
     { name: 'Carenostics', logo: 'carenostics' },
@@ -213,22 +224,9 @@ export const ethics = {
   /** Written in the brief; not a placeholder. */
   headline: "You don’t have to worry about AI ethics.",
   because: 'TODO[Home teaser. One sentence that starts with "Because", team to write]: Because we have already decided where a person stays in charge.',
-  /** Three points for the home page teaser. */
-  teaser: [
-    {
-      title: 'TODO[Home teaser, point _01 title]: First commitment',
-      body: 'TODO[Home teaser, point _01, one sentence]: One sentence on this commitment, to be written by the team.',
-    },
-    {
-      title: 'TODO[Home teaser, point _02 title]: Second commitment',
-      body: 'TODO[Home teaser, point _02, one sentence]: One sentence on this commitment, to be written by the team.',
-    },
-    {
-      title: 'TODO[Home teaser, point _03 title]: Third commitment',
-      body: 'TODO[Home teaser, point _03, one sentence]: One sentence on this commitment, to be written by the team.',
-    },
-  ] as EthicsPoint[],
-  teaserLink: { label: 'Read our commitments', href: '/approach/#ethics' },
+  /** How many of the commitments below the home page shows before linking to the rest. */
+  teaserCount: 3,
+  teaserLink: { label: 'Read all five commitments', href: '/approach/#ethics' },
   why: 'TODO[Approach page, the WHY paragraph under the ethics headline, team to write]: A short paragraph on why clients can hand this worry to us, to be written by the team.',
   /** Five commitments for the Approach page. Titles also appear on the one-pager. */
   commitments: [
@@ -335,6 +333,7 @@ export const services: ServiceGroup[] = [
         description:
           'Action items, decisions and customer feedback are pulled from each call and logged where your team already keeps them. Nobody retypes notes.',
         worksWith: ['Zoom', 'Google Meet', 'HubSpot', 'Google Sheets'],
+        hud: 'NOTHING RETYPED',
       },
       {
         id: 'feedback-logs',
@@ -430,7 +429,6 @@ export const aboutPage = {
   teamHeadline: 'TODO[About page, team section headline]: The people you will work with.',
   membersLabel: 'Other members',
   advisorsLabel: 'Advisors',
-  advisorsHeadline: 'TODO[About page, advisors section headline]: Advice we lean on.',
 };
 
 export const team: Person[] = [
@@ -510,15 +508,6 @@ export const faq: FaqGroup[] = [
     ],
   },
   {
-    id: 'after-launch',
-    label: 'After launch',
-    items: [
-      { q: 'Who maintains the tool after it is built?', a: answer('maintenance') },
-      { q: 'What happens if something breaks?', a: answer('support when something breaks') },
-      { q: 'Who owns what you build?', a: answer('ownership') },
-    ],
-  },
-  {
     id: 'cost',
     label: 'Cost',
     items: [
@@ -526,6 +515,15 @@ export const faq: FaqGroup[] = [
         q: 'How much does a project cost?',
         a: 'TODO[FAQ answer about cost. Do not publish a price here.]: Answer to come.',
       },
+    ],
+  },
+  {
+    id: 'after-launch',
+    label: 'After launch',
+    items: [
+      { q: 'Who maintains the tool after it is built?', a: answer('maintenance') },
+      { q: 'What happens if something breaks?', a: answer('support when something breaks') },
+      { q: 'Who owns what you build?', a: answer('ownership') },
     ],
   },
 ];
@@ -580,6 +578,9 @@ export const contactPage = {
   },
   locationLabel: 'Location',
   emailLabel: 'Email',
+  /** The first three steps of the process, shown beside the form. */
+  nextLabel: 'What happens next',
+  nextCount: 3,
 };
 
 // ---------------------------------------------------------------------------
@@ -589,8 +590,8 @@ export const contactPage = {
 export const onePager = {
   positioning:
     'TODO[One-pager, one-line positioning]: Practical AI automation for small teams, with a person approving every result.',
-  /** Ids of the six capabilities shown, in order (see `services`). */
-  capabilities: ['follow-ups', 'notes-to-crm', 'doc-review', 'inbox', 'feedback-logs', 'report-drafting'],
+  /** Ids of the six capabilities shown. They keep their BUILD_ numbers from the Services page. */
+  capabilities: ['follow-ups', 'inbox', 'notes-to-crm', 'feedback-logs', 'doc-review', 'report-drafting'],
   headings: {
     build: 'What we can build',
     process: 'How we work',
@@ -645,9 +646,6 @@ export const notFound = {
 // ---------------------------------------------------------------------------
 
 export const footer = {
-  headline: 'Book an intro call',
-  /** Deliberately not the same words as the headline above it. */
-  button: 'Pick a time',
   columns: [
     {
       title: 'Company',

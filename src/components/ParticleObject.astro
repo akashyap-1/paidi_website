@@ -1,0 +1,130 @@
+---
+/**
+ * A rotating 3D particle landmark (Liberty Bell, City Hall, ...). Decorative.
+ * It assembles when it scrolls into view, turns slowly, follows the cursor and
+ * parts its points around it. Nothing loads until it is near the viewport, and
+ * it stays empty without WebGL or JavaScript. With reduced motion it draws one
+ * still frame.
+ */
+import { landmarks } from '../content/site';
+import type { ShapeId } from '../lib/object-shapes';
+
+interface Props {
+  shape: ShapeId;
+  class?: string;
+  /** Show the mono HUD caption under the object. */
+  caption?: boolean;
+}
+
+/** Long objects get a wide frame. */
+const RATIO: Partial<Record<ShapeId, string>> = { bridge: '3 / 2' };
+
+const { shape, class: className, caption = true } = Astro.props;
+---
+
+<div class:list={['pobj', className]} data-object={shape} style={RATIO[shape] ? `aspect-ratio:${RATIO[shape]}` : undefined} aria-hidden="true">
+  <div class="pobj-frame" data-object-frame><canvas class="pobj-canvas"></canvas></div>
+  {
+    caption && (
+      <p class="pobj-caption mono mono-sm">
+        <span class="slashes">// </span>
+        {landmarks[shape]}
+      </p>
+    )
+  }
+</div>
+
+<script>
+  import type { ShapeId } from '../lib/object-shapes.ts';
+
+  const hosts = Array.from(document.querySelectorAll<HTMLElement>('[data-object]'));
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const slow = Boolean(connection && (connection.saveData || /2g|3g/.test(connection.effectiveType ?? '')));
+  const hasWebGL = () => {
+    try {
+      const probe = document.createElement('canvas');
+      return Boolean(probe.getContext('webgl2') || probe.getContext('webgl'));
+    } catch {
+      return false;
+    }
+  };
+
+  if (hosts.length && !slow && 'IntersectionObserver' in window && hasWebGL()) {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          const host = entry.target as HTMLElement;
+          const canvas = host.querySelector<HTMLCanvasElement>('canvas');
+          const frame = host.querySelector<HTMLElement>('[data-object-frame]') ?? host;
+          // Objects hidden by the layout at this width never start.
+          if (!canvas || host.clientWidth === 0) continue;
+          void import('../scripts/particle-host.ts')
+            .then(({ startScene }) =>
+              startScene(
+                canvas,
+                frame,
+                {
+                  kind: 'object',
+                  shape: host.dataset.object as ShapeId,
+                  density: window.matchMedia('(max-width: 767px)').matches ? 0.55 : 1,
+                  still,
+                },
+                () => host.classList.add('is-live'),
+              ),
+            )
+            .catch(() => {
+              // Decorative: leave the space empty.
+            });
+        }
+      },
+      { rootMargin: '300px 0px' },
+    );
+    hosts.forEach((host) => observer.observe(host));
+  }
+</script>
+
+<style>
+  .pobj {
+    position: relative;
+    aspect-ratio: 1;
+    pointer-events: none;
+  }
+  /* The drawing area stops above the caption so the two never overlap. */
+  .pobj-frame {
+    position: absolute;
+    inset: 0 0 28px 0;
+  }
+  .pobj-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.6s var(--ease);
+  }
+  .pobj-caption {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    color: var(--color-navy-700);
+    opacity: 0;
+    transition: opacity 0.6s var(--ease) 0.5s;
+    white-space: nowrap;
+  }
+  .slashes {
+    color: var(--color-blue-500);
+    white-space: pre;
+  }
+  .pobj.is-live .pobj-canvas,
+  .pobj.is-live .pobj-caption {
+    opacity: 1;
+  }
+  @media print {
+    .pobj {
+      display: none;
+    }
+  }
+</style>

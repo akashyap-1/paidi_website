@@ -42,7 +42,7 @@
   --ease: cubic-bezier(0.6, 0, 0.2, 1);
   --header-h: 68px;
   --gutter: clamp(20px, 5vw, 72px);
-  --section-y: clamp(84px, 11vw, 156px);
+  --section-y: clamp(56px, 7vw, 104px);
 
   /* One light source, upper left: every shadow falls down and to the right. */
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 6px 20px 50px -20px rgba(18, 40, 59, 0.18);

@@ -9,7 +9,7 @@ import { seo, aboutPage, team, members, advisors } from '../content/site';
 ---
 
 <Base title={seo.pages.about.title} description={seo.pages.about.description}>
-  <PageHero headline={aboutPage.headline} accent={aboutPage.headlineAccent} subhead={aboutPage.intro} measure="9.5em" />
+  <PageHero headline={aboutPage.headline} accent={aboutPage.headlineAccent} subhead={aboutPage.intro} measure="9.5em" object="cityHall" />
 
   <section class="section section-ice" id="team" aria-labelledby="team-title">
     <div class="wrap">
@@ -18,30 +18,28 @@ import { seo, aboutPage, team, members, advisors } from '../content/site';
       <div class="leads" data-stagger>
         {team.map((person) => <PersonCard person={person} variant="lead" />)}
       </div>
+    </div>
+  </section>
 
+  <section class="section" id="more-people" aria-label={`${aboutPage.membersLabel} and ${aboutPage.advisorsLabel.toLowerCase()}`}>
+    <div class="wrap people-grid">
       {
         members.length > 0 && (
-          <div class="members">
+          <div>
             <SectionLabel as="h2" text={aboutPage.membersLabel} />
-            <div class="members-grid" data-stagger>
+            <div class="people-list" data-stagger>
               {members.map((person) => (
-                <PersonCard person={person} variant="member" />
+                <PersonCard person={person} variant="advisor" />
               ))}
             </div>
           </div>
         )
       }
-    </div>
-  </section>
-
-  <section class="section" id="advisors" aria-labelledby="advisors-title">
-    <div class="wrap advisors-grid">
       <div>
-        <SectionLabel text={aboutPage.advisorsLabel} />
-        <Headline value={aboutPage.advisorsHeadline} id="advisors-title" class="display-section" />
-      </div>
-      <div class="advisors-list" data-stagger>
-        {advisors.map((person) => <PersonCard person={person} variant="advisor" />)}
+        <SectionLabel as="h2" text={aboutPage.advisorsLabel} />
+        <div class="people-list" data-stagger>
+          {advisors.map((person) => <PersonCard person={person} variant="advisor" />)}
+        </div>
       </div>
     </div>
   </section>
@@ -58,21 +56,12 @@ import { seo, aboutPage, team, members, advisors } from '../content/site';
     display: grid;
     gap: 40px 24px;
   }
-  .members {
-    margin-top: clamp(72px, 9vw, 128px);
-    padding-top: clamp(36px, 4vw, 56px);
-    border-top: 1px solid var(--color-line);
-  }
-  .members-grid {
+  /* Other members and advisors share one row, as two lists of the same kind. */
+  .people-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 280px));
-    gap: 32px 24px;
+    gap: 48px;
   }
-  .advisors-grid {
-    display: grid;
-    gap: 40px;
-  }
-  .advisors-list {
+  .people-list {
     border-bottom: 1px solid var(--color-line);
   }
   @media (min-width: 700px) {
@@ -82,10 +71,10 @@ import { seo, aboutPage, team, members, advisors } from '../content/site';
       max-width: 1040px;
     }
   }
-  @media (min-width: 1000px) {
-    .advisors-grid {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      gap: clamp(48px, 6vw, 96px);
+  @media (min-width: 900px) {
+    .people-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(40px, 6vw, 96px);
       align-items: start;
     }
   }

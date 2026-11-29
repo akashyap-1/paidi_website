@@ -197,12 +197,12 @@ function midLayer(): Shape[] {
       [0.5, 488],
     ]),
 
-    tower(1574, 56, 300, g, 0.5),
+    tower(1566, 40, 226, g, 0.5),
   ];
 }
 
 // ---------------------------------------------------------------------------
-// Close layer: a suspension-bridge edge and a rooftop, for foreground depth.
+// Close layer: a suspension-bridge edge, for foreground depth.
 // ---------------------------------------------------------------------------
 function closeLayer(): Shape[] {
   const shapes: Shape[] = [];
@@ -244,19 +244,6 @@ function closeLayer(): Shape[] {
     if (Math.abs(x - towerX) < 14) continue;
     shapes.push(line([x, cableY(x)], [x, deckY(x)]));
   }
-
-  // Rooftop edge, lower right: parapet, a water tank on legs and an antenna.
-  shapes.push(box(1452, 150, 30, 700));
-  shapes.push(box(1562, 96, 50, 700));
-  shapes.push(
-    profile(1568, 650, [
-      [13, 14],
-      [13, 36],
-      [1, 46],
-    ]),
-  );
-  shapes.push(line([1558, 650], [1558, 636]), line([1578, 650], [1578, 636]));
-  shapes.push(line([1420, 670], [1420, 612]), line([1412, 630], [1428, 630]));
 
   return shapes;
 }

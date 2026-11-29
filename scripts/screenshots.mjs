@@ -51,7 +51,8 @@ async function settle(page) {
     const step = Math.round(window.innerHeight * 0.6);
     for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
       window.scrollTo({ top: y, behavior: 'instant' });
-      await pause(90);
+      // Long enough for a 3D object to assemble while it is in view.
+      await pause(650);
     }
     window.scrollTo({ top: 0, behavior: 'instant' });
     await pause(200);

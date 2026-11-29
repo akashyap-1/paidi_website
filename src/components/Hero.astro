@@ -115,13 +115,14 @@ const at = (point: { x: number; y: number }) => `left:${(point.x / VIEW.w) * 100
     if (!slow && hasWebGL()) {
       const start = async () => {
         try {
-          const { startSkyline } = await import('../scripts/skyline-controller.ts');
+          const { startScene } = await import('../scripts/particle-host.ts');
           const phone = window.matchMedia('(max-width: 767px)').matches;
           const compact = window.matchMedia('(max-width: 1099px)').matches;
-          await startSkyline(
+          await startScene(
             canvas,
             sink,
             {
+              kind: 'skyline',
               density: phone ? 0.4 : compact ? 0.7 : 1,
               layers: compact ? ['far', 'mid'] : ['far', 'mid', 'close'],
             },
@@ -177,6 +178,11 @@ const at = (point: { x: number; y: number }) => `left:${(point.x / VIEW.w) * 100
     position: absolute;
     inset: 0;
     will-change: transform, opacity;
+    /* The skyline dissolves at both sides and at the ground instead of being cut by the frame. */
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 90%, transparent 100%), linear-gradient(180deg, #000 0, #000 80%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 90%, transparent 100%), linear-gradient(180deg, #000 0, #000 80%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
   }
   .stage-sink :global(.stage-fallback),
   .stage-canvas {
@@ -205,9 +211,10 @@ const at = (point: { x: number; y: number }) => `left:${(point.x / VIEW.w) * 100
   .hero-fog {
     position: absolute;
     inset: auto 0 0 0;
-    height: clamp(40px, 5vw, 72px);
+    height: clamp(72px, 9vw, 140px);
     z-index: -1;
-    background: linear-gradient(180deg, rgba(238, 245, 250, 0) 0%, rgba(238, 245, 250, 0.8) 100%);
+    /* Fades to the white of the section below, so the hero has no hard lower edge. */
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, var(--color-white) 100%);
     pointer-events: none;
   }
 
@@ -262,10 +269,10 @@ const at = (point: { x: number; y: number }) => `left:${(point.x / VIEW.w) * 100
     padding: 4px 6px 5px;
   }
   .approval-card {
-    width: 204px;
+    width: 216px;
     padding: 12px 14px 14px;
-    /* A little more opaque than the other frosted cards: it sits on the busiest part of the skyline. */
-    background: rgba(255, 255, 255, 0.74);
+    /* Nearly opaque: it sits on the busiest part of the skyline and its text must stay clean. */
+    background: rgba(255, 255, 255, 0.94);
   }
   .approval-label {
     display: flex;
@@ -285,6 +292,7 @@ const at = (point: { x: number; y: number }) => `left:${(point.x / VIEW.w) * 100
     font-size: 13px;
     line-height: 1.4;
     color: var(--color-ink);
+    text-wrap: balance;
   }
   .approval-actions {
     display: flex;
@@ -379,7 +387,7 @@ const at = (point: { x: number; y: number }) => `left:${(point.x / VIEW.w) * 100
       font-size: 13.5px;
     }
     .approval-card {
-      width: 264px;
+      width: 286px;
       padding: 14px 16px 16px;
     }
   }

@@ -1,8 +1,11 @@
 ---
-import Button from './Button.astro';
+/**
+ * Footer: the mark, the link columns, the dot-matrix wordmark and the legal
+ * line. It carries no call to action of its own; the CTA band above it does.
+ */
 import DotWordmark from './DotWordmark.astro';
 import Logo from './Logo.astro';
-import { footer, brand, cta } from '../content/site';
+import { footer, brand, hero } from '../content/site';
 import { url } from '../lib/url';
 import { CONTACT_EMAIL, mailto } from '../lib/env';
 
@@ -25,17 +28,17 @@ function resolve(link: { label: string; href: string }): FooterLink {
 <footer class="site-footer" id="site-footer">
   <div class="wrap">
     <div class="top">
-      <div class="top-cta">
-        <a href={url('/')} class="footer-home" aria-label={`${brand.name} home`}><Logo tone="light" /></a>
-        <h2 class="display-section footer-headline">{footer.headline}</h2>
-        <Button href={cta.primary.href} variant="on-navy" arrow>{footer.button}</Button>
+      <div class="top-brand">
+        <a href={url('/')} class="footer-home" aria-label={`${brand.name} home`}><Logo tone="light" size={32} /></a>
+        <p class="mono mono-sm footer-meta"><span class="slashes" aria-hidden="true">// </span>{brand.city}</p>
+        <p class="mono mono-sm footer-meta"><span class="slashes" aria-hidden="true">// </span>{hero.hud.human}</p>
       </div>
 
       <nav class="columns" id="footer-nav" aria-label="Footer">
         {
           footer.columns.map((column) => (
             <div class="column">
-              <h3 class="mono mono-sm column-title">{column.title}</h3>
+              <h2 class="mono mono-sm column-title">{column.title}</h2>
               <ul>
                 {column.links.map(resolve).map((link) => (
                   <li>
@@ -66,10 +69,7 @@ function resolve(link: { label: string; href: string }): FooterLink {
       <DotWordmark />
     </div>
 
-    <div class="legal mono mono-sm">
-      <p><span aria-hidden="true">// </span>{`© ${brand.year} ${brand.legalName} · ${brand.name} · ${brand.city}`}</p>
-      <a href={url('/privacy/')} class="legal-link">Privacy</a>
-    </div>
+    <p class="legal mono mono-sm"><span aria-hidden="true">// </span>{`© ${brand.year} ${brand.legalName} · ${brand.name} · ${brand.city}`}</p>
   </div>
 </footer>
 
@@ -77,7 +77,7 @@ function resolve(link: { label: string; href: string }): FooterLink {
   .site-footer {
     background: var(--color-navy-900);
     color: var(--color-blue-100);
-    padding: clamp(72px, 9vw, 128px) 0 28px;
+    padding: clamp(56px, 7vw, 96px) 0 28px;
     position: relative;
     z-index: 2;
   }
@@ -87,26 +87,31 @@ function resolve(link: { label: string; href: string }): FooterLink {
   }
   .top {
     display: grid;
-    gap: 56px;
+    gap: 40px;
   }
   .footer-home {
     display: inline-flex;
     min-height: 44px;
     align-items: center;
-    margin-bottom: 28px;
+    margin-bottom: 14px;
   }
-  .footer-headline {
-    color: var(--color-white);
-    margin-bottom: 28px;
+  .footer-meta {
+    color: var(--color-blue-100);
+    line-height: 1.9;
+  }
+  .slashes {
+    color: var(--color-blue-300);
+    white-space: pre;
   }
   .columns {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 40px 24px;
+    gap: 32px 24px;
+    align-items: start;
   }
   .column-title {
     color: var(--color-blue-300);
-    margin-bottom: 14px;
+    margin-bottom: 8px;
     font-weight: 500;
   }
   .column ul {
@@ -114,12 +119,14 @@ function resolve(link: { label: string; href: string }): FooterLink {
     margin: 0;
     padding: 0;
   }
+  /* Every link is one line and starts at the same height, so the columns line up. */
   .footer-link {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     min-height: 44px;
     color: var(--color-white);
     font-size: 16px;
+    line-height: 1.25;
     transition: color 0.3s var(--ease);
   }
   a.footer-link:hover {
@@ -133,47 +140,33 @@ function resolve(link: { label: string; href: string }): FooterLink {
     outline-color: var(--color-blue-300);
   }
   .wordmark {
-    margin: clamp(56px, 8vw, 112px) 0 clamp(28px, 4vw, 48px);
+    margin: clamp(40px, 6vw, 80px) 0 clamp(24px, 3vw, 40px);
   }
   .legal {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 24px;
     padding-top: 20px;
     border-top: 1px solid rgba(207, 227, 238, 0.16);
     color: var(--color-blue-100);
-  }
-  .legal p {
     line-height: 1.7;
-  }
-  .legal-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--color-white);
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
-    text-decoration-color: rgba(207, 227, 238, 0.4);
-  }
-  .legal-link:hover {
-    text-decoration-color: currentColor;
   }
 
   @media (min-width: 768px) {
     .columns {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(4, max-content);
+      justify-content: space-between;
+      gap: 32px clamp(24px, 4vw, 64px);
+    }
+    .footer-link {
+      white-space: nowrap;
     }
   }
   @media (min-width: 1100px) {
     .top {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
       gap: 64px;
       align-items: start;
     }
     .columns {
-      padding-top: 72px;
+      padding-top: 6px;
     }
   }
 

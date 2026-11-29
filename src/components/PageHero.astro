@@ -1,32 +1,38 @@
 ---
-/** Hero for the interior pages: a huge headline and a subhead. */
+/** Hero for the interior pages: a huge headline, a subhead and one 3D landmark. */
 import Headline from './Headline.astro';
 import Placeholder from './Placeholder.astro';
+import ParticleObject from './ParticleObject.astro';
+import type { ShapeId } from '../lib/object-shapes';
 
 interface Props {
   headline: string;
   accent?: string;
   subhead?: string;
-  /** Max width of the headline in ch-like units (em of the display size). */
+  /** Max width of the headline, in em of the display size. */
   measure?: string;
+  /** The 3D particle landmark shown at the right from tablet widths up. */
+  object?: ShapeId;
 }
 
-const { headline, accent, subhead, measure = '11em' } = Astro.props;
+const { headline, accent, subhead, measure = '11em', object } = Astro.props;
 ---
 
 <section class="page-hero" aria-labelledby="page-title">
   <div class="page-hero-bg dot-grid" aria-hidden="true"></div>
-  <slot name="background" />
   <div class="wrap page-hero-inner">
-    <Headline value={headline} accent={accent} as="h1" id="page-title" class="display-page page-title" reveal="hero" />
-    {
-      subhead && (
-        <p class="lede page-sub">
-          <Placeholder value={subhead} />
-        </p>
-      )
-    }
-    <slot />
+    <div class="page-hero-copy">
+      <Headline value={headline} accent={accent} as="h1" id="page-title" class="display-page page-title" reveal="hero" />
+      {
+        subhead && (
+          <p class="lede page-sub">
+            <Placeholder value={subhead} />
+          </p>
+        )
+      }
+      <slot />
+    </div>
+    {object && <ParticleObject shape={object} class="page-hero-object" />}
   </div>
 </section>
 
@@ -35,8 +41,8 @@ const { headline, accent, subhead, measure = '11em' } = Astro.props;
     position: relative;
     isolation: isolate;
     overflow: clip;
-    padding-top: calc(var(--header-h) + clamp(56px, 9vw, 128px));
-    padding-bottom: clamp(56px, 8vw, 120px);
+    padding-top: calc(var(--header-h) + clamp(48px, 7vw, 96px));
+    padding-bottom: clamp(48px, 6vw, 88px);
     border-bottom: 1px solid var(--color-line);
   }
   .page-hero-bg {
@@ -50,10 +56,30 @@ const { headline, accent, subhead, measure = '11em' } = Astro.props;
       linear-gradient(180deg, var(--color-white) 0%, var(--color-ice-50) 100%);
     background-size: auto, 32px 32px, auto;
   }
+  .page-hero-inner {
+    display: grid;
+    gap: 24px;
+    align-items: end;
+  }
   .page-hero-inner :global(.page-title) {
     max-width: var(--measure);
   }
   .page-sub {
     margin-top: clamp(20px, 2.6vw, 36px);
+  }
+  .page-hero-inner :global(.page-hero-object) {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .page-hero-inner {
+      grid-template-columns: minmax(0, 1fr) clamp(260px, 30vw, 440px);
+      gap: clamp(24px, 4vw, 64px);
+    }
+    .page-hero-inner :global(.page-hero-object) {
+      display: block;
+      align-self: center;
+      /* Pulled into the hero's padding so it fills the height beside the headline. */
+      margin-block: calc(clamp(48px, 7vw, 96px) * -0.6) calc(clamp(48px, 6vw, 88px) * -0.5);
+    }
   }
 </style>

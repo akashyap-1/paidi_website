@@ -2,7 +2,7 @@
  * Particle Philadelphia skyline (Three.js Points, three depth layers).
  *
  * This module has no DOM dependencies, so it can run inside a Web Worker on an
- * OffscreenCanvas (the normal path, see skyline.worker.ts) or on the main
+ * OffscreenCanvas (the normal path, see particles.worker.ts) or on the main
  * thread as a fallback. The page drives it through the small handle it returns.
  */
 import {
@@ -15,6 +15,7 @@ import {
   Points,
   Scene,
   ShaderMaterial,
+  Vector2,
   WebGLRenderer,
 } from 'three';
 import { LAYERS, VIEW, type LayerId, type Pt, type Shape } from '../lib/skyline.ts';
@@ -32,15 +33,19 @@ interface LayerStyle {
   fog: number;
   /** Mouse parallax in CSS px (far moves least, close moves most). */
   parallax: number;
+  /** How far the cursor pushes this layer's particles aside, in frame units. */
+  push: number;
 }
 
 const STYLES: Record<LayerId, LayerStyle> = {
-  far: { color: '#cfe3ee', pitch: 6.8, edge: 3.8, size: 3.1, opacity: 1, fog: 0.6, parallax: 3 },
-  mid: { color: '#8fbad3', pitch: 5.6, edge: 2.4, size: 3.4, opacity: 1, fog: 0.35, parallax: 7 },
-  close: { color: '#1f4e79', pitch: 5.6, edge: 2.8, size: 4, opacity: 0.94, fog: 0.1, parallax: 12 },
+  far: { color: '#cfe3ee', pitch: 6.8, edge: 3.8, size: 3.1, opacity: 1, fog: 0.6, parallax: 3, push: 20 },
+  mid: { color: '#8fbad3', pitch: 5.6, edge: 2.4, size: 3.4, opacity: 1, fog: 0.35, parallax: 7, push: 48 },
+  close: { color: '#1f4e79', pitch: 5.6, edge: 2.8, size: 4, opacity: 0.94, fog: 0.1, parallax: 12, push: 66 },
 };
 
 const ASSEMBLE_MS = 1800;
+/** Radius of the cursor's influence, in frame units. */
+const CURSOR_RADIUS = 150;
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -117,6 +122,9 @@ const VERTEX = /* glsl */ `
   uniform float uOpacity;
   uniform float uFog;
   uniform float uGround;
+  uniform vec2 uMouse;
+  uniform float uPush;
+  uniform float uRadius;
   varying float vAlpha;
 
   void main() {
@@ -128,6 +136,11 @@ const VERTEX = /* glsl */ `
     // Slow ambient shimmer once assembled.
     p.x += sin(uTime * 0.55 + aSeed * 43.0) * 0.8 * e;
     p.y += cos(uTime * 0.47 + aSeed * 29.0) * 0.8 * e;
+
+    // The cursor parts the particles: each one is pushed away from it and settles back.
+    vec2 away = p.xy - uMouse;
+    float reach = smoothstep(uRadius, 0.0, length(away));
+    p.xy += normalize(away + vec2(0.0001)) * reach * reach * uPush * (0.55 + aSeed * 0.9) * e;
 
     float twinkle = 0.78 + 0.22 * sin(uTime * 1.2 + aSeed * 91.0);
     float height = clamp((uGround - position.y) / 240.0, 0.0, 1.0);
@@ -162,8 +175,12 @@ export interface SkylineOptions {
 export interface SkylineHandle {
   /** Size of the frame in CSS px, plus the device pixel ratio. */
   resize(width: number, height: number, dpr: number): void;
-  /** Pointer position, each axis from -1 to 1 across the viewport. */
-  pointer(x: number, y: number): void;
+  /**
+   * Pointer position. `x`/`y` run from -1 to 1 across the viewport (parallax);
+   * `fx`/`fy` are the same point in frame units (where the particles part).
+   * `active` is false once the pointer has left the hero.
+   */
+  pointer(x: number, y: number, fx: number, fy: number, active: boolean): void;
   /** Draw only while the hero is on screen and the tab is in front. */
   run(on: boolean): void;
   destroy(): void;
@@ -227,6 +244,9 @@ export function createSkyline(canvas: HTMLCanvasElement | OffscreenCanvas, optio
         uOpacity: { value: style.opacity },
         uFog: { value: style.fog },
         uGround: { value: 660 },
+        uMouse: { value: new Vector2(-9999, -9999) },
+        uPush: { value: 0 },
+        uRadius: { value: CURSOR_RADIUS },
         uColor: { value: new Color(style.color) },
       },
     });
@@ -242,6 +262,7 @@ export function createSkyline(canvas: HTMLCanvasElement | OffscreenCanvas, optio
   let pxPerUnit = 1;
   // Pointer parallax: far moves least, close moves most, 12px at the limit.
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  const cursor = { x: -9999, y: -9999, tx: -9999, ty: -9999, strength: 0, target: 0, placed: false };
 
   let running = false;
   let frame = 0;
@@ -255,6 +276,9 @@ export function createSkyline(canvas: HTMLCanvasElement | OffscreenCanvas, optio
 
     pointer.x += (pointer.tx - pointer.x) * 0.045;
     pointer.y += (pointer.ty - pointer.y) * 0.045;
+    cursor.x += (cursor.tx - cursor.x) * 0.2;
+    cursor.y += (cursor.ty - cursor.y) * 0.2;
+    cursor.strength += (cursor.target - cursor.strength) * 0.08;
 
     for (const { group, material, style } of groups) {
       material.uniforms.uProgress!.value = progress;
@@ -262,6 +286,9 @@ export function createSkyline(canvas: HTMLCanvasElement | OffscreenCanvas, optio
       const reach = style.parallax / pxPerUnit;
       group.position.x = -pointer.x * reach;
       group.position.y = -pointer.y * reach * 0.5;
+      // The push is applied in the layer's own space, so undo the parallax shift.
+      (material.uniforms.uMouse!.value as Vector2).set(cursor.x - group.position.x, cursor.y - group.position.y);
+      material.uniforms.uPush!.value = style.push * cursor.strength;
     }
 
     renderer.render(scene, camera);
@@ -277,9 +304,18 @@ export function createSkyline(canvas: HTMLCanvasElement | OffscreenCanvas, optio
       pxPerUnit = width / VIEW.w;
       for (const { material } of groups) material.uniforms.uScale!.value = pxPerUnit * ratio;
     },
-    pointer(x, y) {
+    pointer(x, y, fx, fy, active) {
       pointer.tx = x;
       pointer.ty = y;
+      cursor.tx = fx;
+      cursor.ty = fy;
+      if (!cursor.placed) {
+        // First contact: start at the pointer instead of sweeping in from off screen.
+        cursor.x = fx;
+        cursor.y = fy;
+        cursor.placed = true;
+      }
+      cursor.target = active ? 1 : 0;
     },
     run(on) {
       if (on === running) return;

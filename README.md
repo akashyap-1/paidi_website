@@ -80,11 +80,9 @@ The form's submit logic is isolated in [src/lib/submitForm.ts](src/lib/submitFor
 
 ## Deploy
 
-The workflow in [.github/workflows/deploy.yml](.github/workflows/deploy.yml) builds on every push to `main`.
+The site is live at **https://akashyap-1.github.io/paidi_website/**.
 
-**To go live the first time:** in the GitHub repository open Settings → Pages and set **Source** to **GitHub Actions**. Then push, or run the workflow by hand from the Actions tab. Until Pages is switched on, the workflow builds (so a broken build is caught) and skips the deploy step.
-
-The site is then served at `https://akashyap-1.github.io/paidi_website/`.
+GitHub Pages is enabled with GitHub Actions as its source. The workflow in [.github/workflows/deploy.yml](.github/workflows/deploy.yml) builds and deploys on every push to `main`, and can be run by hand from the Actions tab. To take the site down, turn Pages off under Settings → Pages; the workflow then builds without deploying.
 
 Every internal link and asset goes through the `url()` helper in [src/lib/url.ts](src/lib/url.ts), so the site works under any sub-path. Never hardcode a leading `/` in a link.
 
@@ -109,14 +107,14 @@ src/
   lib/skyline.ts         the Philadelphia skyline as polygons (one source for
                          the static SVG and the particles)
   scripts/               motion.ts (reveals, scramble, rail, accordions),
-                         skyline3d.ts + skyline.worker.ts (Three.js particles)
+                         skyline3d.ts, object3d.ts, particles.worker.ts (Three.js)
   pages/                 one file per page, plus og.png and robots.txt
 scripts/                 PDF render, screenshots, verify, placeholder report
 ```
 
 Notes:
 
-- **The hero skyline** is Three.js particles drawn in a Web Worker, so it never blocks the page. The static SVG version shows first and stays in place for reduced motion, no WebGL, no JavaScript or a slow connection.
+- **The hero skyline and the 3D landmarks** (Liberty Bell, City Hall, Liberty Place, the bridge, the Comcast towers) are Three.js particles drawn in a Web Worker, so they never block the page. They react to the cursor. The skyline has a static SVG version that shows first and stays in place for reduced motion, no WebGL, no JavaScript or a slow connection; the landmarks are built from simple solids in `src/lib/object-shapes.ts`.
 - **Motion** respects `prefers-reduced-motion`: no scramble, flashes, particles or parallax, and all content appears at once.
 - **The one-pager** at `/one-pager/` prints to a single US Letter page. `npm run build` also renders it to `public/paidi-one-pager.pdf`, which is committed so the download works even where Chromium is unavailable.
 - **Colours** come from the PAIDI CRM (navy and the depth-blue ramp). The CRM's buff ground and magenta are deliberately not used here.

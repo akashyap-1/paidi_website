@@ -1,38 +1,46 @@
 ---
+/**
+ * The closing call to action. One per page, and the only one: the footer below
+ * it carries links, not a second pitch.
+ */
 import Button from './Button.astro';
 import BracketButton from './BracketButton.astro';
 import Headline from './Headline.astro';
+import ParticleObject from './ParticleObject.astro';
 import { ctaBand, cta } from '../content/site';
-import { url } from '../lib/url';
 
 interface Props {
   /** Overrides the shared headline (for example "Still have questions?"). */
   headline?: string;
+  /** Overrides the "send us a message" link. */
+  message?: { label: string; href: string };
   id?: string;
 }
 
-const { headline = ctaBand.headline, id = 'start' } = Astro.props;
+const { headline = ctaBand.headline, message = cta.message, id = 'start' } = Astro.props;
 ---
 
 <section class="band dot-grid" id={id} aria-labelledby={`${id}-title`}>
   <div class="wrap band-inner">
-    <Headline value={headline} id={`${id}-title`} class="display-page band-headline" />
-    <div class="band-actions" data-reveal>
-      <Button href={cta.primary.href} arrow>{cta.primary.label}</Button>
-      <BracketButton href={cta.message.href}>{cta.message.label}</BracketButton>
+    <div class="band-copy">
+      <Headline value={headline} id={`${id}-title`} class="display-page band-headline" />
+      <div class="band-actions" data-reveal>
+        <Button href={cta.primary.href} arrow>{cta.primary.label}</Button>
+        <BracketButton href={message.href}>{message.label}</BracketButton>
+        <BracketButton href={cta.onePager.href}>{cta.onePager.label}</BracketButton>
+      </div>
     </div>
-    <a href={url(cta.onePager.href)} class="mono band-link" data-reveal>
-      <span class="slashes" aria-hidden="true">// </span>{cta.onePager.label}
-    </a>
+    <ParticleObject shape="bell" class="band-object" />
   </div>
 </section>
 
 <style>
   .band {
     background-color: var(--color-ice-50);
-    padding-block: clamp(96px, 13vw, 184px);
+    padding-block: clamp(64px, 8vw, 112px);
     position: relative;
     border-top: 1px solid var(--color-line);
+    overflow: clip;
   }
   .band::before {
     /* The light source, upper left. */
@@ -44,6 +52,9 @@ const { headline = ctaBand.headline, id = 'start' } = Astro.props;
   }
   .band-inner {
     position: relative;
+    display: grid;
+    gap: 24px;
+    align-items: center;
   }
   .band-inner :global(.band-headline) {
     max-width: 10.5em;
@@ -52,24 +63,21 @@ const { headline = ctaBand.headline, id = 'start' } = Astro.props;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 16px 28px;
-    margin-top: clamp(32px, 4vw, 56px);
+    gap: 8px 28px;
+    margin-top: clamp(28px, 3.4vw, 48px);
   }
-  .band-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    margin-top: 20px;
-    color: var(--color-navy-700);
-    transition: color 0.3s var(--ease);
+  .band-inner :global(.band-object) {
+    width: min(100%, 300px);
+    justify-self: center;
   }
-  .band-link:hover {
-    color: var(--color-navy-900);
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
-  }
-  .slashes {
-    color: var(--color-blue-500);
-    white-space: pre;
+  @media (min-width: 900px) {
+    .band-inner {
+      grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 440px);
+      gap: clamp(32px, 5vw, 80px);
+    }
+    .band-inner :global(.band-object) {
+      width: 100%;
+      justify-self: end;
+    }
   }
 </style>
