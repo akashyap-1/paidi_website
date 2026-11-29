@@ -1,0 +1,15 @@
+---
+/** A small blue dot and a mono label, placed above a section headline. */
+interface Props {
+  text: string;
+  class?: string;
+  as?: 'p' | 'h2' | 'h3';
+}
+
+const { text, class: className, as: Tag = 'p' } = Astro.props;
+---
+
+<Tag class:list={['label mono', className]}>
+  <span class="label-dot" aria-hidden="true"></span>
+  <span class="label-text" data-scramble data-text={text}>{text}</span>
+</Tag>

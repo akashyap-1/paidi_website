@@ -1,0 +1,72 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      pages_enabled: ${{ steps.pages.outputs.enabled }}
+    env:
+      # Set these under Settings → Secrets and variables → Actions → Variables.
+      # Unset variables fall back to the defaults in astro.config.mjs.
+      PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+      PUBLIC_BASE_PATH: ${{ vars.PUBLIC_BASE_PATH }}
+      PUBLIC_FORM_ENDPOINT: ${{ vars.PUBLIC_FORM_ENDPOINT }}
+      PUBLIC_BOOKING_URL: ${{ vars.PUBLIC_BOOKING_URL }}
+      PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      # The site only deploys once Pages is switched on for the repository
+      # (Settings → Pages → Source: GitHub Actions). Until then this workflow
+      # still builds, so a broken build is caught, and the deploy job is skipped.
+      - name: Check whether GitHub Pages is enabled
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${GITHUB_REPOSITORY}/pages" >/dev/null 2>&1; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub Pages is not enabled for this repository, so the deploy step is skipped."
+          fi
+
+      # Chromium renders the one-pager PDF after the build. If this step fails,
+      # the build still succeeds and ships the PDF committed in public/.
+      - name: Install Chromium for the one-pager PDF
+        continue-on-error: true
+        run: |
+          VERSION=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")
+          npx --yes "playwright@${VERSION}" install --with-deps chromium
+
+      - name: Install, build and upload the site
+        uses: withastro/action@v6
+        with:
+          node-version: 24
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.pages_enabled == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

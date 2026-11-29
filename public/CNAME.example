@@ -1,0 +1,9 @@
+# Custom domain for GitHub Pages.
+#
+# This file is deliberately named CNAME.example so it has no effect.
+# A real CNAME file must contain only the domain, with no comments.
+#
+# To switch to a custom domain:
+#   1. Create public/CNAME containing one line, for example:  www.yourdomain.com
+#   2. Set PUBLIC_SITE_URL to https://www.yourdomain.com and PUBLIC_BASE_PATH to /
+#   3. Point the domain's DNS at GitHub Pages (see README, "Switching to a custom domain").

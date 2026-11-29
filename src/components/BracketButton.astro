@@ -1,0 +1,31 @@
+---
+/** Secondary action set in mono: [ LABEL ] */
+import { url } from '../lib/url';
+
+interface Props {
+  href?: string;
+  light?: boolean;
+  type?: 'button' | 'submit';
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { href, light = false, type = 'button', class: className, ...rest } = Astro.props;
+const classes = ['btn-bracket', light && 'btn-bracket-light', className];
+---
+
+{
+  href ? (
+    <a href={url(href)} class:list={classes} {...rest}>
+      <span class="b" aria-hidden="true">[</span>
+      <span><slot /></span>
+      <span class="b" aria-hidden="true">]</span>
+    </a>
+  ) : (
+    <button type={type} class:list={classes} {...rest}>
+      <span class="b" aria-hidden="true">[</span>
+      <span><slot /></span>
+      <span class="b" aria-hidden="true">]</span>
+    </button>
+  )
+}

@@ -1,0 +1,28 @@
+---
+/** Frosted glass panel. Use only where the design calls for one. */
+interface Props {
+  as?: 'div' | 'article' | 'li' | 'aside' | 'section';
+  /** Corner brackets and a slight lift on hover. */
+  interactive?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { as: Tag = 'div', interactive = false, class: className, ...rest } = Astro.props;
+---
+
+<Tag class:list={['frost', interactive && 'brk frost-interactive', className]} {...rest}>
+  <slot />
+</Tag>
+
+<style>
+  .frost-interactive {
+    transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease), background-color 0.5s var(--ease);
+  }
+  .frost-interactive:hover,
+  .frost-interactive:focus-within {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lift);
+    background: rgba(255, 255, 255, 0.72);
+  }
+</style>

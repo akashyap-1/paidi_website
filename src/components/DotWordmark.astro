@@ -1,0 +1,47 @@
+---
+/** Giant dot-matrix "PAIDI", built procedurally from a 5×7 pixel font. */
+import { dotMatrix } from '../lib/dotfont';
+import { brand } from '../content/site';
+
+const PITCH = 10;
+const RADIUS = 2.6;
+const matrix = dotMatrix(brand.name, 3, 1);
+const width = matrix.cols * PITCH;
+const height = matrix.rows * PITCH;
+---
+
+<svg
+  class="dotmark"
+  viewBox={`0 0 ${width} ${height}`}
+  role="img"
+  aria-label={brand.name}
+  preserveAspectRatio="xMidYMid meet"
+  data-seq
+>
+  {
+    matrix.columns.map((column) => (
+      <g style={`--c:${column.x}`}>
+        {column.ys.map((y) => (
+          <circle cx={column.x * PITCH + PITCH / 2} cy={y * PITCH + PITCH / 2} r={RADIUS} />
+        ))}
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .dotmark {
+    width: 100%;
+    height: auto;
+    fill: rgba(213, 230, 242, 0.25);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dotmark g {
+      transition: opacity 0.7s var(--ease);
+      transition-delay: calc(var(--c) * 11ms);
+    }
+    :global(.js) .dotmark:not(.is-in) g {
+      opacity: 0;
+    }
+  }
+</style>

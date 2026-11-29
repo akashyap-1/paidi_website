@@ -1,0 +1,99 @@
+---
+/** Fixed right-edge list of the page's sections. Hidden below 1024px. */
+interface Props {
+  items: { id: string; label: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="rail" data-rail aria-label="On this page">
+  <ol>
+    {
+      items.map((item) => (
+        <li>
+          <a href={`#${item.id}`} class="rail-link">
+            <span class="rail-label mono mono-sm">{item.label}</span>
+            <span class="rail-node" aria-hidden="true" />
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .rail {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .rail {
+      display: block;
+      position: fixed;
+      right: clamp(14px, 1.6vw, 28px);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+      transition: opacity 0.4s var(--ease);
+    }
+    .rail[data-hidden] {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+    justify-items: end;
+  }
+  .rail-link {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    min-height: 28px;
+    padding: 2px 0;
+    color: var(--color-muted);
+  }
+  .rail-label {
+    opacity: 0;
+    transform: translateX(6px);
+    transition: opacity 0.35s var(--ease), transform 0.35s var(--ease), color 0.35s var(--ease);
+    background: rgba(255, 255, 255, 0.82);
+    padding: 3px 6px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .rail-node {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid var(--color-navy-700);
+    background: var(--color-white);
+    flex: none;
+    transition: background-color 0.35s var(--ease), transform 0.35s var(--ease);
+  }
+  .rail:hover .rail-label,
+  .rail:focus-within .rail-label,
+  .rail-link.is-active .rail-label {
+    opacity: 1;
+    transform: none;
+  }
+  .rail-link:hover .rail-label,
+  .rail-link.is-active .rail-label {
+    color: var(--color-navy-900);
+  }
+  .rail-link.is-active .rail-node {
+    background: var(--color-navy-900);
+    transform: scale(1.15);
+  }
+
+  @media print {
+    .rail {
+      display: none;
+    }
+  }
+</style>

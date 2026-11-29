@@ -1,0 +1,74 @@
+---
+import Button from './Button.astro';
+import BracketButton from './BracketButton.astro';
+import Headline from './Headline.astro';
+import { ctaBand, cta } from '../content/site';
+import { url } from '../lib/url';
+
+interface Props {
+  /** Overrides the shared headline (for example "Still have questions?"). */
+  headline?: string;
+  id?: string;
+}
+
+const { headline = ctaBand.headline, id = 'start' } = Astro.props;
+---
+
+<section class="band dot-grid" id={id} aria-labelledby={`${id}-title`}>
+  <div class="wrap band-inner">
+    <Headline value={headline} id={`${id}-title`} class="display-page band-headline" />
+    <div class="band-actions" data-reveal>
+      <Button href={cta.primary.href} arrow>{cta.primary.label}</Button>
+      <BracketButton href={cta.message.href}>{cta.message.label}</BracketButton>
+    </div>
+    <a href={url(cta.onePager.href)} class="mono band-link" data-reveal>
+      <span class="slashes" aria-hidden="true">// </span>{cta.onePager.label}
+    </a>
+  </div>
+</section>
+
+<style>
+  .band {
+    background-color: var(--color-ice-50);
+    padding-block: clamp(96px, 13vw, 184px);
+    position: relative;
+  }
+  .band::before {
+    /* The light source, upper left. */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(60% 80% at 8% 0%, rgba(255, 255, 255, 0.95), transparent 70%);
+    pointer-events: none;
+  }
+  .band-inner {
+    position: relative;
+  }
+  .band-inner :global(.band-headline) {
+    max-width: 14ch;
+  }
+  .band-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: clamp(32px, 4vw, 56px);
+  }
+  .band-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 20px;
+    color: var(--color-navy-700);
+    transition: color 0.3s var(--ease);
+  }
+  .band-link:hover {
+    color: var(--color-navy-900);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .slashes {
+    color: var(--color-blue-500);
+    white-space: pre;
+  }
+</style>

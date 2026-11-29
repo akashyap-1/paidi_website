@@ -1,0 +1,304 @@
+---
+import Logo from './Logo.astro';
+import Button from './Button.astro';
+import BracketButton from './BracketButton.astro';
+import { nav, cta, brand } from '../content/site';
+import { url, isCurrent } from '../lib/url';
+
+const { pathname } = Astro.url;
+---
+
+<header class="site-header" data-header>
+  <div class="wrap bar">
+    <a href={url('/')} class="home-link" aria-label={`${brand.name} home`}>
+      <Logo />
+    </a>
+
+    <nav class="nav-desktop" aria-label="Main">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={url(item.href)}
+                class="nav-link mono"
+                aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="bar-end">
+      <Button href={cta.primary.href} size="sm" class="header-cta">{cta.primary.label}</Button>
+      <!-- Without JS this link jumps to the footer navigation. -->
+      <a href="#footer-nav" class="btn-bracket menu-open" data-menu-open>
+        <span class="b" aria-hidden="true">[</span>
+        <span>Menu</span>
+        <span class="b" aria-hidden="true">]</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<dialog class="menu" data-menu aria-label="Menu">
+  <div class="menu-inner">
+    <div class="menu-top">
+      <a href={url('/')} class="home-link" aria-label={`${brand.name} home`}>
+        <Logo />
+      </a>
+      <BracketButton data-menu-close>Close</BracketButton>
+    </div>
+    <nav aria-label="Menu">
+      <ul class="menu-list">
+        <li style="--n:0">
+          <a href={url('/')} aria-current={isCurrent('/', pathname) ? 'page' : undefined}>
+            <span class="menu-index mono" aria-hidden="true">_00</span>Home
+          </a>
+        </li>
+        {
+          nav.map((item, index) => (
+            <li style={`--n:${index + 1}`}>
+              <a href={url(item.href)} aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}>
+                <span class="menu-index mono" aria-hidden="true">{`_0${index + 1}`}</span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="menu-bottom" style={`--n:${nav.length + 1}`}>
+      <Button href={cta.primary.href} class="menu-cta" arrow>{cta.primary.label}</Button>
+      <p class="mono mono-sm menu-meta"><span aria-hidden="true">// </span>{brand.city}</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-menu]');
+  const opener = document.querySelector<HTMLAnchorElement>('[data-menu-open]');
+
+  if (dialog && opener && typeof dialog.showModal === 'function') {
+    opener.setAttribute('role', 'button');
+    opener.setAttribute('aria-haspopup', 'dialog');
+    opener.setAttribute('aria-expanded', 'false');
+
+    const open = (event: Event) => {
+      event.preventDefault();
+      dialog.showModal();
+      opener.setAttribute('aria-expanded', 'true');
+    };
+    opener.addEventListener('click', open);
+    opener.addEventListener('keydown', (event) => {
+      if (event.key === ' ') open(event);
+    });
+
+    dialog.querySelector('[data-menu-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      opener.setAttribute('aria-expanded', 'false');
+      opener.focus();
+    });
+    // A link to a section on the current page should also close the overlay.
+    dialog.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => dialog.close()));
+    // Leaving the mobile layout closes it too.
+    window.matchMedia('(min-width: 960px)').addEventListener('change', (query) => {
+      if (query.matches && dialog.open) dialog.close();
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    height: var(--header-h);
+    /* Default (no JS): frosted, so it is readable over any content. */
+    background: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: blur(16px) saturate(120%);
+    backdrop-filter: blur(16px) saturate(120%);
+    border-bottom: 1px solid var(--color-line);
+    transition: background-color 0.5s var(--ease), border-color 0.5s var(--ease), backdrop-filter 0.5s var(--ease);
+  }
+  :global(.js) .site-header:not([data-scrolled]) {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom-color: transparent;
+  }
+  .bar {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .home-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .nav-desktop {
+    display: none;
+    margin-left: auto;
+  }
+  .nav-desktop ul {
+    display: flex;
+    gap: clamp(18px, 2.2vw, 36px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-navy-900);
+    transition: color 0.3s var(--ease);
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 10px;
+    height: 1px;
+    background: var(--color-blue-500);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease);
+  }
+  .nav-link:hover {
+    color: var(--color-navy-700);
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+  .bar-end {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .bar-end :global(.header-cta) {
+    display: none;
+  }
+  @media (min-width: 480px) {
+    .bar-end :global(.header-cta) {
+      display: inline-flex;
+    }
+  }
+  @media (min-width: 960px) {
+    .nav-desktop {
+      display: block;
+    }
+    .menu-open {
+      display: none;
+    }
+    .bar-end {
+      margin-left: clamp(8px, 1.6vw, 28px);
+    }
+  }
+
+  /* ---------- Full-screen menu ---------- */
+  .menu {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--color-ink);
+    background: rgba(255, 255, 255, 0.86);
+    -webkit-backdrop-filter: blur(24px) saturate(120%);
+    backdrop-filter: blur(24px) saturate(120%);
+    overflow-y: auto;
+  }
+  .menu::backdrop {
+    background: transparent;
+  }
+  :global(html:has(dialog.menu[open])) {
+    overflow: hidden;
+  }
+  .menu-inner {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--gutter) 28px;
+    background-image: var(--dots);
+    background-size: 32px 32px;
+  }
+  .menu-top {
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+  }
+  .menu-list {
+    list-style: none;
+    margin: 0;
+    padding: clamp(24px, 6vh, 56px) 0 0;
+  }
+  .menu-list a {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 14px 0;
+    font-size: clamp(34px, 9vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    color: var(--color-navy-900);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .menu-list a[aria-current="page"] {
+    color: var(--color-blue-500);
+  }
+  .menu-index {
+    color: var(--color-blue-500);
+    flex: none;
+    width: 34px;
+  }
+  .menu-bottom {
+    margin-top: auto;
+    padding-top: 32px;
+    display: grid;
+    gap: 18px;
+  }
+  .menu-bottom :global(.menu-cta) {
+    width: 100%;
+    min-height: 56px;
+  }
+  .menu-meta {
+    color: var(--color-muted);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu[open] {
+      animation: menu-in 0.45s var(--ease) both;
+    }
+    .menu[open] .menu-list li,
+    .menu[open] .menu-bottom {
+      animation: menu-item 0.6s var(--ease) both;
+      animation-delay: calc(120ms + var(--n) * 60ms);
+    }
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes menu-item {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+      filter: blur(6px);
+    }
+  }
+</style>

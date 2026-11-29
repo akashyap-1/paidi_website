@@ -1,0 +1,32 @@
+---
+/**
+ * A headline whose accent phrase is set in blue. The accent can be any phrase
+ * that appears in the text; with no match the headline renders unaccented.
+ */
+import { parse } from '../lib/placeholder';
+
+interface Props {
+  value: string;
+  accent?: string;
+  as?: 'h1' | 'h2' | 'h3' | 'p';
+  class?: string;
+  id?: string;
+  /** "clip" reveals on scroll, "hero" plays the load wipe, "none" is static. */
+  reveal?: 'clip' | 'hero' | 'none';
+}
+
+const { value, accent = '', as: Tag = 'h2', class: className = '', id, reveal = 'clip' } = Astro.props;
+const parsed = parse(value);
+const index = accent ? parsed.text.indexOf(accent) : -1;
+const before = index >= 0 ? parsed.text.slice(0, index) : parsed.text;
+const hit = index >= 0 ? accent : '';
+const after = index >= 0 ? parsed.text.slice(index + accent.length) : '';
+const mark = parsed.isTodo && import.meta.env.DEV;
+---
+
+<Tag
+  id={id}
+  class:list={[className, reveal === 'hero' && 'hero-wipe', mark && 'ph']}
+  data-clip={reveal === 'clip' ? '' : undefined}
+  title={mark ? parsed.note || 'Placeholder copy' : undefined}
+>{before}{hit && <span class="accent">{hit}</span>}{after}{mark && <span class="ph-tag" aria-hidden="true">TODO</span>}</Tag>

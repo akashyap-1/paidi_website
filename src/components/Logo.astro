@@ -1,0 +1,53 @@
+---
+/**
+ * The PAIDI mark and wordmark.
+ *
+ * To swap in the real logo: replace the <span class="logo-mark"> below with the
+ * SVG (or an <img src={url('/brand/logo.svg')} />). Nothing else needs to change.
+ */
+import { brand } from '../content/site';
+
+interface Props {
+  /** "light" is for the navy footer. */
+  tone?: 'dark' | 'light';
+  size?: number;
+}
+
+const { tone = 'dark', size = 28 } = Astro.props;
+---
+
+<span class:list={['logo', `logo-${tone}`]} style={`--logo-size:${size}px`}>
+  <span class="logo-mark" aria-hidden="true">LOGO</span>
+  <span class="logo-word">{brand.name}</span>
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-navy-900);
+  }
+  .logo-light {
+    color: var(--color-white);
+  }
+  .logo-mark {
+    width: var(--logo-size);
+    height: var(--logo-size);
+    display: grid;
+    place-items: center;
+    border: 1px dashed currentColor;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+  .logo-word {
+    font-weight: 700;
+    font-size: calc(var(--logo-size) * 0.68);
+    letter-spacing: 0.08em;
+    line-height: 1;
+  }
+</style>

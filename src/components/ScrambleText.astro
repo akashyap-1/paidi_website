@@ -1,0 +1,20 @@
+---
+/** A mono label that scrambles in when it enters the viewport. Mono labels only. */
+interface Props {
+  text: string;
+  class?: string;
+  as?: 'span' | 'p' | 'div';
+  /** Prefix with the `//` meta marker. */
+  meta?: boolean;
+}
+
+const { text, class: className, as: Tag = 'span', meta = false } = Astro.props;
+---
+
+<Tag class:list={['mono', className]}>{meta && <span class="slashes" aria-hidden="true">// </span>}<span data-scramble>{text}</span></Tag>
+
+<style>
+  .slashes {
+    color: var(--color-blue-500);
+  }
+</style>

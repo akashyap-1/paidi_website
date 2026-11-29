@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { seo } from '../content/site';
+---
+
+<Base title={seo.pages.home.title} description={seo.pages.home.description}>
+  <div style="height: 60vh"></div>
+  <CtaBand />
+</Base>

@@ -1,0 +1,16 @@
+---
+/**
+ * Renders a string from src/content/site.ts.
+ * Strings that start with `TODO:` are placeholders: outlined and tagged in dev,
+ * plain text (without the prefix) in a production build.
+ */
+import { parse } from '../lib/placeholder';
+
+interface Props {
+  value: string;
+}
+
+const parsed = parse(Astro.props.value);
+const mark = parsed.isTodo && import.meta.env.DEV;
+---
+{mark ? <span class="ph" title={parsed.note || 'Placeholder copy'}>{parsed.text}<span class="ph-tag" aria-hidden="true">TODO</span></span> : parsed.text}

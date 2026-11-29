@@ -1,0 +1,124 @@
+---
+/**
+ * A mono HUD label. With `dx`/`dy` it draws a 1px leader line from its anchor
+ * point (the element's own position) out to the label, ending in a short rule
+ * under the text. Position the element with `style` or a class on the parent.
+ * Leader lines are used only in the home hero and on the Services page.
+ */
+interface Props {
+  text: string;
+  /** Horizontal run of the leader in px. Omit for a label without a line. */
+  dx?: number;
+  /** Vertical run of the leader in px (negative goes up). */
+  dy?: number;
+  /** Which side of the anchor the label sits on. */
+  side?: 'right' | 'left';
+  meta?: boolean;
+  class?: string;
+  style?: string;
+}
+
+const { text, dx, dy, side = 'right', meta = false, class: className, style } = Astro.props;
+const hasLeader = typeof dx === 'number' && typeof dy === 'number';
+const runX = hasLeader ? Math.abs(dx as number) * (side === 'right' ? 1 : -1) : 0;
+const runY = hasLeader ? (dy as number) : 0;
+---
+
+<div
+  class:list={['hud', `hud-${side}`, hasLeader && 'hud-leader', className]}
+  style={`--run-x:${runX}px;--run-y:${runY}px;${style ?? ''}`}
+  data-seq
+  aria-hidden="true"
+>
+  {
+    hasLeader && (
+      <svg class="hud-svg" width="1" height="1" viewBox="0 0 1 1" overflow="visible">
+        <circle cx="0" cy="0" r="2.5" class="hud-dot" />
+        <circle cx="0" cy="0" r="7" class="hud-ring" />
+        <line x1="0" y1="0" x2={runX} y2={runY} pathLength="1" class="hud-line" />
+      </svg>
+    )
+  }
+  <span class="hud-text mono mono-sm">{meta && <span class="hud-slashes">// </span>}<span data-scramble>{text}</span></span>
+</div>
+
+<style>
+  .hud {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    color: var(--color-navy-700);
+  }
+  .hud-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+  }
+  .hud-line {
+    stroke: var(--color-blue-500);
+    stroke-width: 1;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    vector-effect: non-scaling-stroke;
+  }
+  .hud-dot {
+    fill: var(--color-blue-500);
+  }
+  .hud-ring {
+    fill: none;
+    stroke: var(--color-blue-500);
+    stroke-width: 1;
+    opacity: 0.45;
+  }
+  .hud-text {
+    position: absolute;
+    white-space: nowrap;
+    padding: 0 2px 6px;
+    border-bottom: 1px solid var(--color-blue-500);
+    top: var(--run-y);
+    transform: translateY(-100%);
+  }
+  .hud-right .hud-text {
+    left: var(--run-x);
+  }
+  .hud-left .hud-text {
+    right: calc(var(--run-x) * -1);
+  }
+  .hud:not(.hud-leader) {
+    width: auto;
+    height: auto;
+  }
+  .hud:not(.hud-leader) .hud-text {
+    position: static;
+    transform: none;
+    border-bottom: 0;
+    padding: 0;
+  }
+  .hud-slashes {
+    color: var(--color-blue-500);
+  }
+
+  /* Draw-in: dot, then the line, then the label. Armed only when JS is running. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hud-leader .hud-line {
+      transition: stroke-dashoffset 0.9s var(--ease) var(--hud-delay, 0s);
+    }
+    .hud-leader .hud-text {
+      transition: opacity 0.5s var(--ease) calc(var(--hud-delay, 0s) + 0.6s);
+    }
+    .hud-leader .hud-dot,
+    .hud-leader .hud-ring {
+      transition: opacity 0.4s var(--ease) var(--hud-delay, 0s);
+    }
+    :global(.js) .hud-leader:not(.is-in) .hud-line {
+      stroke-dashoffset: 1;
+    }
+    :global(.js) .hud-leader:not(.is-in) .hud-text,
+    :global(.js) .hud-leader:not(.is-in) .hud-dot,
+    :global(.js) .hud-leader:not(.is-in) .hud-ring {
+      opacity: 0;
+    }
+  }
+</style>
