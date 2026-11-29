@@ -131,3 +131,20 @@ The LCP element on Home is the hero `<h1>`, not the canvas. These were measured 
 - **The live form and booking paths.** No endpoint or booking URL is configured, so the form post was tested against a stand-in endpoint and the Cal.com/Calendly embed was not exercised against the real services.
 - **Real photos and logos.** None were supplied, so the photo and logo treatments were only seen in their placeholder state.
 - **The deploy step.** GitHub Pages is not enabled, so the workflow has only been seen building, not deploying.
+
+## Design review
+
+An independent reviewer (a separate agent with no access to the build conversation) judged the screenshots against the brief and returned eight fixes. All eight were applied and rescored as resolved; the final disposition was "ship". That verdict covers those eight fixes, not a second full review.
+
+1. The CTA and ethics headlines set as four short lines in a narrow column. They now set in two balanced lines from 768px up.
+2. Straight apostrophes in display type ("don't") became typographic ones.
+3. Service card titles did not line up across a row. Titles now sit a fixed distance under the index.
+4. The FAQ index wrapped its labels in a two-column grid. It is now one item per line, sticky on desktop.
+5. "Book an intro call" appeared as a footer heading directly above a button with the same words. See "The footer button says" above.
+6. A mono path line above interior headlines, which the brief did not ask for, was removed.
+7. Ice as the main field on Services, About and Contact was kept, with the reason recorded above.
+8. The scroll rail sat on top of the hero towers. It now appears once the hero has scrolled past.
+
+`DESIGN.md` and `.impeccable/design.json` were then written from the finished build by a second agent. Its qualitative wording (the "Cold Light on White" name, colour display names) was derived from the brief without an interview and is provisional. It flagged three things that are deliberate: the 404 headline scrambles because the brief asks for exactly that; HUD labels carry a white text halo so they stay readable over particles (it is a legibility backing, not a second glow); and the scrolled header is frosted as the brief specifies.
+
+Two ceiling notes were also acted on: the approval card is larger from 1600px up, and the footer wordmark is more visible on phones. Two were left: frosted cards read as plain panels on a flat ice ground, and the right half of the process, ethics and CTA sections is empty by design.

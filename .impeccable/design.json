@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T00:00:00Z",
+  "title": "Design System: PAIDI",
+  "extensions": {
+    "colorMeta": {
+      "navy-900": { "role": "primary", "displayName": "Deep Navy", "canonical": "#12283b", "tonalRamp": ["#0b1a27", "#12283b", "#24425c", "#3d5f7c", "#6283a0", "#8fa9c0", "#bccbda", "#e6edf3"] },
+      "navy-700": { "role": "primary", "displayName": "Depth Navy", "canonical": "#1f4e79", "tonalRamp": ["#0f2a44", "#1f4e79", "#356894", "#5384ad", "#7ba2c4", "#a5c0d8", "#cddcea", "#eef3f8"] },
+      "blue-500": { "role": "secondary", "displayName": "Signal Blue", "canonical": "#38729b", "tonalRamp": ["#14344a", "#23536f", "#38729b", "#5a8fb3", "#82abc8", "#abc6da", "#d1e0eb", "#eff5f9"] },
+      "blue-300": { "role": "secondary", "displayName": "Mist Blue", "canonical": "#8fbad3", "tonalRamp": ["#1c3c4f", "#346079", "#5388a5", "#8fbad3", "#a9cade", "#c3dae8", "#dce9f1", "#f1f7fa"] },
+      "blue-100": { "role": "secondary", "displayName": "Pale Blue", "canonical": "#cfe3ee", "tonalRamp": ["#1f3d4d", "#3c6479", "#628da3", "#8fb2c5", "#b3cfdd", "#cfe3ee", "#e2eef5", "#f3f8fb"] },
+      "ice-50": { "role": "neutral", "displayName": "Ice", "canonical": "#eef5fa", "tonalRamp": ["#1e3545", "#3f5d72", "#6b8a9f", "#9bb5c7", "#c4d7e4", "#dde9f2", "#eef5fa", "#f8fbfd"] },
+      "white": { "role": "neutral", "displayName": "White", "canonical": "#ffffff", "tonalRamp": ["#1a1d21", "#3d4247", "#6a7076", "#989ea4", "#c2c7cc", "#e1e4e7", "#f4f5f6", "#ffffff"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#0e1c2b", "tonalRamp": ["#0e1c2b", "#22364a", "#3d546b", "#5f768d", "#8799ab", "#b0bdc9", "#d5dce3", "#eff2f5"] },
+      "muted": { "role": "neutral", "displayName": "Slate", "canonical": "#4d5f6d", "tonalRamp": ["#1f2a32", "#35434e", "#4d5f6d", "#6c7e8c", "#909faa", "#b5c0c8", "#d7dde2", "#f0f3f5"] },
+      "line": { "role": "neutral", "displayName": "Hairline", "canonical": "rgba(31, 78, 121, 0.14)", "tonalRamp": ["#0f2a44", "#1f4e79", "#356894", "#5384ad", "#7ba2c4", "#a5c0d8", "#cddcea", "#eef3f8"] },
+      "line-strong": { "role": "neutral", "displayName": "Strong Hairline", "canonical": "rgba(31, 78, 121, 0.28)", "tonalRamp": ["#0f2a44", "#1f4e79", "#356894", "#5384ad", "#7ba2c4", "#a5c0d8", "#cddcea", "#eef3f8"] }
+    },
+    "typographyMeta": {
+      "display-hero": { "displayName": "Display hero", "purpose": "The home hero headline only." },
+      "display-page": { "displayName": "Display page", "purpose": "Interior page heroes, the closing band, the home ethics headline." },
+      "display-section": { "displayName": "Display section", "purpose": "Section headlines." },
+      "title-card": { "displayName": "Title", "purpose": "Card titles, timeline steps, FAQ questions." },
+      "lede": { "displayName": "Lede", "purpose": "The paragraph under a hero or section headline, capped at 52ch." },
+      "body": { "displayName": "Body", "purpose": "Running copy, capped at 60ch. 18px from 1024px up." },
+      "label": { "displayName": "Label", "purpose": "Uppercase mono for section labels, nav links, indexes, HUD labels, form labels and bracket buttons. 11px and 13px steps exist." }
+    },
+    "shadows": [
+      { "name": "shadow-card", "value": "0 1px 0 rgba(255, 255, 255, 0.8) inset, 6px 20px 50px -20px rgba(18, 40, 59, 0.18)", "purpose": "Every frosted card at rest." },
+      { "name": "shadow-lift", "value": "0 1px 0 rgba(255, 255, 255, 0.8) inset, 10px 28px 60px -22px rgba(18, 40, 59, 0.26)", "purpose": "Interactive frosted cards on hover or focus-within, with a 4px rise." },
+      { "name": "button-primary", "value": "4px 10px 24px -12px rgba(18, 40, 59, 0.55)", "purpose": "The primary button at rest on light ground." },
+      { "name": "button-primary-hover", "value": "6px 14px 28px -12px rgba(18, 40, 59, 0.5)", "purpose": "The primary button on hover." },
+      { "name": "glow-ice", "value": "0 0 24px rgba(143, 186, 211, 0.45)", "purpose": "The only glow. Used on the status dot of the approval card." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(0.6, 0, 0.2, 1)", "purpose": "The single easing curve for every transition and entrance." },
+      { "name": "state-transition", "value": "0.3s to 0.5s", "purpose": "Colour, border, shadow and transform changes on hover and focus." },
+      { "name": "reveal", "value": "opacity 0 to 1, translateY(8px) to 0, blur(6px) to 0, 0.7s, 60ms stagger", "purpose": "Scroll entrance for blocks marked data-reveal." },
+      { "name": "clip", "value": "clip-path inset(0 0 100% 0) to open, 0.9s", "purpose": "Scroll entrance for section headlines." },
+      { "name": "hero-wipe", "value": "clip-path inset(0 0 38% 0) to open with translateY(0.06em), 0.9s", "purpose": "Load entrance for hero headlines, which paint at once." },
+      { "name": "scramble", "value": "400ms of random glyphs swapped every 45ms, then a left to right resolve of up to 700ms", "purpose": "Mono labels only, once, on entering view." },
+      { "name": "label-flash", "value": "250ms steps(3, end), two offset copies in blue-300 and navy-700", "purpose": "One section label per page at most." },
+      { "name": "leader-draw", "value": "stroke-dashoffset 1 to 0, 0.9s, label fades in 0.6s later", "purpose": "HUD leader lines." },
+      { "name": "timeline-fill", "value": "track 1.5s, nodes 0.5s each, 260ms apart", "purpose": "Process timeline on entering view." },
+      { "name": "accordion", "value": "height, 420ms", "purpose": "FAQ open and close." },
+      { "name": "bob", "value": "translateY(0) to translateY(-8px), 8s ease-in-out infinite", "purpose": "The hero approval card only." },
+      { "name": "backdrop-frost", "value": "blur(16px) saturate(120%)", "purpose": "Backdrop filter for frosted cards and the scrolled header. The menu overlay uses blur(24px) saturate(120%)." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "2xl", "value": "1600px" },
+      { "name": "nav-desktop (local)", "value": "960px" },
+      { "name": "timeline-row (local)", "value": "900px" },
+      { "name": "split-grid and HUD (local)", "value": "1100px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action on light ground. Optional arrow slides right on hover.",
+      "html": "<button class=\"ds-btn ds-btn-primary\" type=\"button\">Book an intro call<svg class=\"ds-btn-arrow\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 4px; border: 1px solid transparent; font-family: var(--font-sans, 'Figtree', system-ui, sans-serif); font-weight: 600; font-size: 16px; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color 0.35s cubic-bezier(0.6, 0, 0.2, 1), color 0.35s cubic-bezier(0.6, 0, 0.2, 1), border-color 0.35s cubic-bezier(0.6, 0, 0.2, 1), box-shadow 0.35s cubic-bezier(0.6, 0, 0.2, 1), transform 0.35s cubic-bezier(0.6, 0, 0.2, 1); } .ds-btn-primary { background: var(--color-navy-900, #12283b); color: var(--color-white, #ffffff); box-shadow: 4px 10px 24px -12px rgba(18, 40, 59, 0.55); } .ds-btn-primary:hover { background: var(--color-navy-700, #1f4e79); box-shadow: 6px 14px 28px -12px rgba(18, 40, 59, 0.5); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-blue-500, #38729b); outline-offset: 3px; } .ds-btn-primary[disabled] { background: var(--color-muted, #4d5f6d); cursor: not-allowed; box-shadow: none; } .ds-btn-arrow { width: 16px; height: 16px; flex: none; transition: transform 0.4s cubic-bezier(0.6, 0, 0.2, 1); } .ds-btn:hover .ds-btn-arrow { transform: translateX(3px); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined action for lower emphasis on light ground.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Print</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 4px; border: 1px solid var(--color-line-strong, rgba(31, 78, 121, 0.28)); background: transparent; color: var(--color-navy-900, #12283b); font-family: var(--font-sans, 'Figtree', system-ui, sans-serif); font-weight: 600; font-size: 16px; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color 0.35s cubic-bezier(0.6, 0, 0.2, 1), border-color 0.35s cubic-bezier(0.6, 0, 0.2, 1); } .ds-btn-secondary:hover { border-color: var(--color-navy-900, #12283b); background: rgba(255, 255, 255, 0.6); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-blue-500, #38729b); outline-offset: 3px; }"
+    },
+    {
+      "name": "Button On Navy",
+      "kind": "button",
+      "refersTo": "button-on-navy",
+      "description": "The primary action on the navy footer. White fill, no shadow.",
+      "html": "<div class=\"ds-navy-ground\"><button class=\"ds-btn-on-navy\" type=\"button\">Pick a time<svg class=\"ds-btn-on-navy-arrow\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button></div>",
+      "css": ".ds-navy-ground { background: var(--color-navy-900, #12283b); padding: 24px; } .ds-btn-on-navy { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 4px; border: 1px solid transparent; background: var(--color-white, #ffffff); color: var(--color-navy-900, #12283b); font-family: var(--font-sans, 'Figtree', system-ui, sans-serif); font-weight: 600; font-size: 16px; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color 0.35s cubic-bezier(0.6, 0, 0.2, 1); } .ds-btn-on-navy:hover { background: var(--color-blue-100, #cfe3ee); } .ds-btn-on-navy:focus-visible { outline: 2px solid var(--color-blue-300, #8fbad3); outline-offset: 3px; } .ds-btn-on-navy-arrow { transition: transform 0.4s cubic-bezier(0.6, 0, 0.2, 1); } .ds-btn-on-navy:hover .ds-btn-on-navy-arrow { transform: translateX(3px); }"
+    },
+    {
+      "name": "Bracket Button",
+      "kind": "button",
+      "refersTo": "button-bracket",
+      "description": "The secondary action, set in mono between brackets that slide apart on hover.",
+      "html": "<a class=\"ds-btn-bracket\" href=\"#\"><span class=\"ds-b\" aria-hidden=\"true\">[</span><span>See what we build</span><span class=\"ds-b\" aria-hidden=\"true\">]</span></a>",
+      "css": ".ds-btn-bracket { display: inline-flex; align-items: center; gap: 0.75em; min-height: 44px; padding: 0 4px; font-family: var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace); font-weight: 500; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; color: var(--color-navy-900, #12283b); white-space: nowrap; cursor: pointer; background: none; border: 0; transition: color 0.35s cubic-bezier(0.6, 0, 0.2, 1); } .ds-btn-bracket .ds-b { color: var(--color-blue-500, #38729b); transition: transform 0.45s cubic-bezier(0.6, 0, 0.2, 1); } .ds-btn-bracket:hover { color: var(--color-navy-700, #1f4e79); } .ds-btn-bracket:hover .ds-b:first-child { transform: translateX(-4px); } .ds-btn-bracket:hover .ds-b:last-child { transform: translateX(4px); } .ds-btn-bracket:focus-visible { outline: 2px solid var(--color-blue-500, #38729b); outline-offset: 3px; border-radius: 2px; }"
+    },
+    {
+      "name": "Section Label",
+      "kind": "chip",
+      "refersTo": "section-label",
+      "description": "A blue dot and a mono label above a section headline. Pinned by the client brief.",
+      "html": "<p class=\"ds-label\"><span class=\"ds-label-dot\" aria-hidden=\"true\"></span><span>How we work</span></p>",
+      "css": ".ds-label { display: inline-flex; align-items: center; gap: 10px; margin: 0; color: var(--color-navy-700, #1f4e79); font-family: var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace); font-weight: 500; font-size: 12px; line-height: 1.4; letter-spacing: 0.04em; text-transform: uppercase; } .ds-label-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-blue-500, #38729b); flex: none; }"
+    },
+    {
+      "name": "Frosted Service Card",
+      "kind": "card",
+      "refersTo": "frost-card",
+      "description": "Interactive frosted card on an ice field. Corner brackets and a 4px lift on hover or focus-within.",
+      "html": "<div class=\"ds-ice-field\"><article class=\"ds-frost\" tabindex=\"0\"><p class=\"ds-frost-index\">BUILD_03</p><h3 class=\"ds-frost-title\">Meeting notes to CRM or spreadsheet</h3><p class=\"ds-frost-text\">Action items, decisions and customer feedback are pulled from each call and logged where your team already keeps them.</p><p class=\"ds-frost-works\"><span class=\"ds-frost-works-label\">Works with</span>Zoom · Google Meet · HubSpot</p></article></div>",
+      "css": ".ds-ice-field { background: var(--color-ice-50, #eef5fa); padding: 32px; } .ds-frost { position: relative; max-width: 380px; display: flex; flex-direction: column; gap: 12px; padding: 28px; background: rgba(255, 255, 255, 0.55); -webkit-backdrop-filter: blur(16px) saturate(120%); backdrop-filter: blur(16px) saturate(120%); border: 1px solid rgba(31, 78, 121, 0.12); border-radius: 6px; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 6px 20px 50px -20px rgba(18, 40, 59, 0.18); font-family: var(--font-sans, 'Figtree', system-ui, sans-serif); transition: transform 0.5s cubic-bezier(0.6, 0, 0.2, 1), box-shadow 0.5s cubic-bezier(0.6, 0, 0.2, 1), background-color 0.5s cubic-bezier(0.6, 0, 0.2, 1); } .ds-frost::after { --c: var(--color-navy-700, #1f4e79); content: \"\"; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: inset 0.5s cubic-bezier(0.6, 0, 0.2, 1), opacity 0.35s cubic-bezier(0.6, 0, 0.2, 1); background: linear-gradient(var(--c), var(--c)) top left / 10px 1px no-repeat, linear-gradient(var(--c), var(--c)) top left / 1px 10px no-repeat, linear-gradient(var(--c), var(--c)) top right / 10px 1px no-repeat, linear-gradient(var(--c), var(--c)) top right / 1px 10px no-repeat, linear-gradient(var(--c), var(--c)) bottom left / 10px 1px no-repeat, linear-gradient(var(--c), var(--c)) bottom left / 1px 10px no-repeat, linear-gradient(var(--c), var(--c)) bottom right / 10px 1px no-repeat, linear-gradient(var(--c), var(--c)) bottom right / 1px 10px no-repeat; } .ds-frost:hover, .ds-frost:focus-visible, .ds-frost:focus-within { transform: translateY(-4px); background: rgba(255, 255, 255, 0.72); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 10px 28px 60px -22px rgba(18, 40, 59, 0.26); } .ds-frost:hover::after, .ds-frost:focus-visible::after, .ds-frost:focus-within::after { opacity: 1; inset: -4px; } .ds-frost:focus-visible { outline: 2px solid var(--color-blue-500, #38729b); outline-offset: 3px; } .ds-frost-index { margin: 0 0 28px; color: var(--color-blue-500, #38729b); font-family: var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace); font-weight: 500; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; } .ds-frost-title { margin: 0; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; font-weight: 600; color: var(--color-navy-900, #12283b); } .ds-frost-text { margin: 0; padding-bottom: 14px; color: var(--color-muted, #4d5f6d); font-size: 16px; line-height: 1.55; } .ds-frost-works { margin: auto 0 0; padding-top: 14px; border-top: 1px solid var(--color-line, rgba(31, 78, 121, 0.14)); color: var(--color-navy-700, #1f4e79); font-family: var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace); font-weight: 500; font-size: 11px; line-height: 1.6; letter-spacing: 0.04em; text-transform: uppercase; } .ds-frost-works-label { display: block; color: var(--color-muted, #4d5f6d); }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Form field with a mono label. Errors use navy, not red.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-field-email\"><span class=\"ds-field-slashes\" aria-hidden=\"true\">// </span>Work email</label><input class=\"ds-field-input\" id=\"ds-field-email\" type=\"email\" placeholder=\"you@company.com\" /></div>",
+      "css": ".ds-field { display: grid; gap: 8px; max-width: 420px; } .ds-field-label { color: var(--color-navy-900, #12283b); font-family: var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace); font-weight: 500; font-size: 12px; line-height: 1.5; letter-spacing: 0.04em; text-transform: uppercase; } .ds-field-slashes { color: var(--color-blue-500, #38729b); white-space: pre; } .ds-field-input { width: 100%; min-height: 50px; padding: 12px 14px; font-family: var(--font-sans, 'Figtree', system-ui, sans-serif); font-size: 16px; line-height: 1.4; color: var(--color-ink, #0e1c2b); background: var(--color-white, #ffffff); border: 1px solid var(--color-line-strong, rgba(31, 78, 121, 0.28)); border-radius: 4px; appearance: none; transition: border-color 0.3s cubic-bezier(0.6, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.6, 0, 0.2, 1); } .ds-field-input:hover { border-color: var(--color-blue-500, #38729b); } .ds-field-input:focus-visible { outline: 2px solid var(--color-blue-500, #38729b); outline-offset: 2px; border-color: var(--color-navy-900, #12283b); } .ds-field-input[aria-invalid=\"true\"] { border-color: var(--color-navy-900, #12283b); box-shadow: inset 3px 0 0 var(--color-navy-900, #12283b); }"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Mono nav links with a 1px underline that draws in on hover and stays on the current page.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a class=\"ds-nav-link\" href=\"#\" aria-current=\"page\">Services</a><a class=\"ds-nav-link\" href=\"#\">Approach</a><a class=\"ds-nav-link\" href=\"#\">About</a><a class=\"ds-nav-link\" href=\"#\">FAQ</a><a class=\"ds-nav-link\" href=\"#\">Contact</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 28px; align-items: center; height: 68px; padding: 0 24px; background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: blur(16px) saturate(120%); backdrop-filter: blur(16px) saturate(120%); border-bottom: 1px solid var(--color-line, rgba(31, 78, 121, 0.14)); } .ds-nav-link { position: relative; display: inline-flex; align-items: center; min-height: 44px; color: var(--color-navy-900, #12283b); text-decoration: none; font-family: var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace); font-weight: 500; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; transition: color 0.3s cubic-bezier(0.6, 0, 0.2, 1); } .ds-nav-link::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: 10px; height: 1px; background: var(--color-blue-500, #38729b); transform: scaleX(0); transform-origin: left; transition: transform 0.45s cubic-bezier(0.6, 0, 0.2, 1); } .ds-nav-link:hover { color: var(--color-navy-700, #1f4e79); } .ds-nav-link:hover::after, .ds-nav-link[aria-current=\"page\"]::after { transform: scaleX(1); } .ds-nav-link:focus-visible { outline: 2px solid var(--color-blue-500, #38729b); outline-offset: 3px; border-radius: 2px; }"
+    },
+    {
+      "name": "FAQ Item",
+      "kind": "custom",
+      "description": "Native details row with a circular plus toggle that rotates and inverts when open.",
+      "html": "<details class=\"ds-faq\"><summary class=\"ds-faq-summary\"><span class=\"ds-faq-q\">Who approves what the tool produces?</span><span class=\"ds-faq-icon\" aria-hidden=\"true\"></span></summary><div class=\"ds-faq-a\">A person on your team approves every output before it is sent.</div></details>",
+      "css": ".ds-faq { border-bottom: 1px solid var(--color-line, rgba(31, 78, 121, 0.14)); font-family: var(--font-sans, 'Figtree', system-ui, sans-serif); max-width: 720px; } .ds-faq-summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0; min-height: 44px; cursor: pointer; color: var(--color-navy-900, #12283b); transition: color 0.3s cubic-bezier(0.6, 0, 0.2, 1); } .ds-faq-summary::-webkit-details-marker { display: none; } .ds-faq-summary:hover { color: var(--color-navy-700, #1f4e79); } .ds-faq-summary:focus-visible { outline: 2px solid var(--color-blue-500, #38729b); outline-offset: 3px; border-radius: 2px; } .ds-faq-q { font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; font-weight: 600; } .ds-faq-icon { position: relative; flex: none; width: 32px; height: 32px; border: 1px solid var(--color-line-strong, rgba(31, 78, 121, 0.28)); border-radius: 50%; transition: transform 0.45s cubic-bezier(0.6, 0, 0.2, 1), background-color 0.35s cubic-bezier(0.6, 0, 0.2, 1), border-color 0.35s cubic-bezier(0.6, 0, 0.2, 1); } .ds-faq-icon::before, .ds-faq-icon::after { content: \"\"; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; background: var(--color-navy-900, #12283b); transform: translate(-50%, -50%); transition: background-color 0.35s cubic-bezier(0.6, 0, 0.2, 1); } .ds-faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); } .ds-faq[open] .ds-faq-icon { transform: rotate(45deg); background: var(--color-navy-900, #12283b); border-color: var(--color-navy-900, #12283b); } .ds-faq[open] .ds-faq-icon::before, .ds-faq[open] .ds-faq-icon::after { background: var(--color-white, #ffffff); } .ds-faq-a { padding: 0 56px 26px 0; color: var(--color-ink, #0e1c2b); font-size: 17px; line-height: 1.6; max-width: 60ch; }"
+    },
+    {
+      "name": "Timeline Step",
+      "kind": "custom",
+      "description": "One step of the five-step process: node on a 1px track, mono index, title, short text.",
+      "html": "<ol class=\"ds-timeline\"><li class=\"ds-step\"><span class=\"ds-step-node\" aria-hidden=\"true\"></span><p class=\"ds-step-index\">_01</p><h3 class=\"ds-step-title\">Intro call</h3><p class=\"ds-step-text\">A short call about the work that eats your week.</p></li><li class=\"ds-step\"><span class=\"ds-step-node\" aria-hidden=\"true\"></span><p class=\"ds-step-index\">_02</p><h3 class=\"ds-step-title\">Discovery audit</h3><p class=\"ds-step-text\">We talk to the whole team, not just leadership.</p></li></ol>",
+      "css": ".ds-timeline { list-style: none; margin: 0; padding: 0; position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; max-width: 560px; font-family: var(--font-sans, 'Figtree', system-ui, sans-serif); } .ds-timeline::before { content: \"\"; position: absolute; left: 0; right: 0; top: 6.5px; height: 1px; background: var(--color-navy-900, #12283b); } .ds-step { position: relative; padding-top: 44px; } .ds-step-node { position: absolute; left: 0; top: 0; width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--color-navy-900, #12283b); background: var(--color-navy-900, #12283b); } .ds-step-index { margin: 0 0 10px; color: var(--color-blue-500, #38729b); font-family: var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace); font-weight: 500; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; } .ds-step-title { margin: 0 0 8px; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; font-weight: 600; color: var(--color-navy-900, #12283b); } .ds-step-text { margin: 0; color: var(--color-muted, #4d5f6d); font-size: 16px; line-height: 1.55; max-width: 34ch; }"
+    },
+    {
+      "name": "Approval Card",
+      "kind": "custom",
+      "description": "The one product detail on the site. A small decorative frosted card in the home hero with inert buttons.",
+      "html": "<div class=\"ds-approval-ground\"><div class=\"ds-approval\" aria-hidden=\"true\"><p class=\"ds-approval-label\"><span class=\"ds-approval-dot\"></span>DRAFT_READY</p><p class=\"ds-approval-text\">Follow-up email drafted, awaiting your approval</p><div class=\"ds-approval-actions\"><span class=\"ds-approval-btn ds-approval-btn-solid\">Approve</span><span class=\"ds-approval-btn\">Edit</span></div></div></div>",
+      "css": ".ds-approval-ground { background-color: var(--color-ice-50, #eef5fa); background-image: radial-gradient(rgba(31, 78, 121, 0.12) 1px, transparent 1px); background-size: 32px 32px; padding: 32px; } .ds-approval { width: 264px; padding: 14px 16px 16px; background: rgba(255, 255, 255, 0.74); -webkit-backdrop-filter: blur(16px) saturate(120%); backdrop-filter: blur(16px) saturate(120%); border: 1px solid rgba(31, 78, 121, 0.12); border-radius: 6px; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 6px 20px 50px -20px rgba(18, 40, 59, 0.18); font-family: var(--font-sans, 'Figtree', system-ui, sans-serif); } .ds-approval-label { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--color-navy-700, #1f4e79); font-family: var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace); font-weight: 500; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; } .ds-approval-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-blue-500, #38729b); box-shadow: 0 0 24px rgba(143, 186, 211, 0.45); } .ds-approval-text { margin: 8px 0 0; font-size: 13.5px; line-height: 1.4; color: var(--color-ink, #0e1c2b); } .ds-approval-actions { display: flex; gap: 8px; margin-top: 12px; } .ds-approval-btn { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--color-line-strong, rgba(31, 78, 121, 0.28)); font-size: 12px; font-weight: 600; color: var(--color-navy-900, #12283b); } .ds-approval-btn-solid { background: var(--color-navy-900, #12283b); border-color: var(--color-navy-900, #12283b); color: var(--color-white, #ffffff); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Cold Light on White",
+    "overview": "This file was written by scanning the finished build. The qualitative wording (the north star name, colour names, elevation and component philosophy) was derived from the client's written brief without an interview, so treat that wording as provisional until the team confirms it. The token values are taken from `src/styles/global.css` and are not provisional.\n\nThe brief's own description is the system: \"A light, cold, precise world: frosted glass and fine HUD details on clean white, with the editorial scale and section structure of a scroll-story site. Light mode only.\" The ground is white, colour comes from one navy and a ramp of blues shared with the PAIDI CRM, and hierarchy comes from the size and weight of Figtree against small uppercase IBM Plex Mono labels. A single light sits at the upper left, so every shadow falls down and to the right.\n\nPages are built as tall sections with one large headline each, separated by 1px hairlines or by a switch from white to ice. Detail is fine and sparse: a 32px dot grid behind heroes and the closing band, mono labels with `//` prefixes and `_01` or `BUILD_03` indexes, 1px leader lines, and four-corner brackets that appear on hover. The site refuses orange, purple, neon and rainbow gradients, serif type, fake dashboards, icon-in-circle card rows, emoji icons, glowing orbs and stock robot art.",
+    "keyCharacteristics": [
+      "White ground with ice (`ice-50`) fields; navy appears as text, the primary button and the footer.",
+      "Two families only: Figtree for everything read, IBM Plex Mono for labels.",
+      "Display type runs from 32px to 120px at weight 600 with tight tracking; labels stay at 11 to 13px.",
+      "Frosted glass is reserved for named cards and sits on ice, not on white.",
+      "Shadows are soft, navy-tinted and offset to the lower right.",
+      "Motion is slow with one ease-in-out curve. Nothing bounces.",
+      "One product detail on the whole site: the approval card in the home hero."
+    ],
+    "rules": [
+      { "name": "The Blues Only Rule", "body": "Colour comes from navy and blue. No orange, purple, neon, magenta or rainbow gradient appears anywhere, including state colours: form errors use navy with a 3px inset bar, not red.", "section": "colors" },
+      { "name": "The White Ground Rule", "body": "The page ground is white, never cream or buff. Ice is a section field, not a page background.", "section": "colors" },
+      { "name": "The One Accent Phrase Rule", "body": "A headline may set one phrase in Signal Blue. The rest of the headline stays Deep Navy.", "section": "colors" },
+      { "name": "The Scale And Weight Rule", "body": "Hierarchy comes from size and weight. Headings are all weight 600; colour, italics and underlines do not rank content.", "section": "typography" },
+      { "name": "The No Serif Rule", "body": "No serif face appears anywhere, including quotes and the one-pager.", "section": "typography" },
+      { "name": "The Mono Scrambles Rule", "body": "Only mono labels run the scramble effect (about 400ms of random glyphs, then a left to right resolve). Headlines and body never scramble.", "section": "typography" },
+      { "name": "The Upper-Left Light Rule", "body": "Every shadow falls down and to the right. A shadow with a zero or negative x offset is wrong.", "section": "elevation" },
+      { "name": "The Ice Glow Rule", "body": "The only glow is the soft ice glow, used on a small point of light. No coloured halos, no glowing orbs.", "section": "elevation" },
+      { "name": "The Frost On Ice Rule", "body": "Frosted glass is used only on named cards (service cards, testimonial cards, the Services callout, person name plates, the booking-pending card, the form success state, the approval card) plus the scrolled header and the menu overlay. A section that holds frosted cards uses the Ice field, because frost on plain white has nothing to separate from.", "section": "elevation" },
+      { "name": "The Brackets Not Borders Rule", "body": "Hover is shown with four corner brackets, not by drawing or darkening a full border.", "section": "shapes" }
+    ],
+    "dos": [
+      "Do keep the page ground white and use Ice only as a section field or behind frosted cards.",
+      "Do take every colour from the navy and blue tokens, including error and status states.",
+      "Do build hierarchy from Figtree size and weight: weight 600 for every heading, 400 for copy.",
+      "Do set labels, indexes and nav in IBM Plex Mono 500, uppercase, 0.04em, 11 to 13px.",
+      "Do offset every shadow down and to the right and tint it Deep Navy.",
+      "Do show hover on cards with four corner brackets and a 4px lift.",
+      "Do use `cubic-bezier(0.6, 0, 0.2, 1)` with durations of 0.3s or longer for transitions.",
+      "Do keep content readable with JavaScript off and with reduced motion on.",
+      "Do keep tap targets at 44px or more."
+    ],
+    "donts": [
+      "Don't use cream, buff or any warm ground.",
+      "Don't use orange, purple, neon or rainbow gradients.",
+      "Don't use a serif face anywhere.",
+      "Don't add any glow other than the soft ice glow.",
+      "Don't put frosted glass on surfaces the brief did not name, or on plain white.",
+      "Don't draw a full border to show hover; use the corner brackets.",
+      "Don't scramble headlines or body copy; only mono labels scramble.",
+      "Don't use bouncy, elastic or fast snappy motion.",
+      "Don't add a second product detail; the hero approval card is the only one.",
+      "Don't add fake dashboards, icon-in-circle card rows, emoji icons, glowing orbs or stock robot art.",
+      "Don't add a dark mode. The site is light mode only."
+    ]
+  }
+}
