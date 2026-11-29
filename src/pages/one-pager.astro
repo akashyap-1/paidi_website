@@ -1,0 +1,488 @@
+---
+/**
+ * A US Letter one-pager: readable on screen, exact when printed.
+ * `npm run build` also renders it to public/paidi-one-pager.pdf (see
+ * scripts/render-one-pager-pdf.mjs). No frosted glass here: blur does not print.
+ */
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Placeholder from '../components/Placeholder.astro';
+import LogoStrip from '../components/LogoStrip.astro';
+import Icon from '../components/Icon.astro';
+import BracketButton from '../components/BracketButton.astro';
+import { seo, onePager, services, process as steps, ethics, team, members, advisors, brand } from '../content/site';
+import { url, absoluteUrl } from '../lib/url';
+import { BOOKING_URL, CONTACT_EMAIL } from '../lib/env';
+
+const allItems = services.flatMap((group) => group.items);
+const capabilities = onePager.capabilities
+  .map((id) => allItems.find((item) => item.id === id))
+  .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+/** First sentence only, to keep the sheet to one page. */
+const firstSentence = (text: string) => text.split(/(?<=\.)\s/)[0] ?? text;
+
+const people = [...team, ...members];
+const hasPdf = existsSync(path.resolve(process.cwd(), 'public', 'paidi-one-pager.pdf'));
+const website = absoluteUrl('/').replace(/^https?:\/\//, '').replace(/\/$/, '');
+const h = onePager.headings;
+---
+
+<Base title={seo.pages.onePager.title} description={seo.pages.onePager.description}>
+  <div class="page">
+    <div class="toolbar wrap">
+      <h1 class="mono toolbar-title"><span class="slashes" aria-hidden="true">// </span>{`${brand.name} ${onePager.title}`}</h1>
+      <div class="toolbar-actions">
+        {
+          hasPdf ? (
+            <a class="btn btn-primary btn-sm" href={url('/paidi-one-pager.pdf')} download>
+              <Icon name="download" size={16} />
+              {onePager.download}
+            </a>
+          ) : (
+            <button type="button" class="btn btn-primary btn-sm js-only" data-print>
+              <Icon name="download" size={16} />
+              {onePager.download}
+            </button>
+          )
+        }
+        {hasPdf && <BracketButton class="js-only" data-print>{onePager.print}</BracketButton>}
+      </div>
+    </div>
+
+    <article class="sheet" aria-label={`${brand.name} one-pager`}>
+      <header class="sheet-top">
+        <div class="sheet-brand">
+          <Logo size={26} />
+          <p class="m sheet-place"><span class="sl">// </span>{brand.city}</p>
+        </div>
+        <p class="positioning"><Placeholder value={onePager.positioning} /></p>
+      </header>
+
+      <section class="block">
+        <h2 class="m block-title"><span class="dot"></span>{h.build}</h2>
+        <ul class="caps">
+          {
+            capabilities.map((item, index) => (
+              <li>
+                <span class="m cap-index">{`_0${index + 1}`}</span>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{firstSentence(item.description)}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2 class="m block-title"><span class="dot"></span>{h.process}</h2>
+        <ol class="steps">
+          {
+            steps.map((step, index) => (
+              <li>
+                <span class="m step-index">{`0${index + 1}`}</span>
+                <span class="step-name">{step.short}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <div class="split">
+        <section class="block">
+          <h2 class="m block-title"><span class="dot"></span>{h.ethics}</h2>
+          <ol class="commitments">
+            {
+              ethics.commitments.map((commitment, index) => (
+                <li>
+                  <span class="m cap-index">{`_0${index + 1}`}</span>
+                  <span><Placeholder value={commitment.title} /></span>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+
+        <div class="split-right">
+          <section class="block">
+            <h2 class="m block-title"><span class="dot"></span>{h.clients}</h2>
+            <LogoStrip variant="print" />
+          </section>
+          <section class="block">
+            <h2 class="m block-title"><span class="dot"></span>{h.team}</h2>
+            <ul class="people">
+              {
+                people.map((person) => (
+                  <li>
+                    <span class="person-name"><Placeholder value={person.name} /></span>
+                    <span class="m person-role"><Placeholder value={person.role} /></span>
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="m advisors-line">
+              {`${onePager.labels.advisors}: ${advisors.map((person) => person.name).join(' · ')}`}
+            </p>
+          </section>
+        </div>
+      </div>
+
+      <footer class="sheet-foot">
+        <h2 class="m block-title"><span class="dot"></span>{h.contact}</h2>
+        <dl class="contact">
+          <div>
+            <dt class="m">{onePager.labels.book}</dt>
+            <dd>{BOOKING_URL ? BOOKING_URL.replace(/^https?:\/\//, '') : <Placeholder value={onePager.bookingPending} />}</dd>
+          </div>
+          <div>
+            <dt class="m">{onePager.labels.email}</dt>
+            <dd>{CONTACT_EMAIL ? CONTACT_EMAIL : <Placeholder value={brand.emailPending} />}</dd>
+          </div>
+          <div>
+            <dt class="m">{onePager.labels.web}</dt>
+            <dd>{website}</dd>
+          </div>
+        </dl>
+        <p class="m legal">{`© ${brand.year} ${brand.legalName} · ${brand.name}`}</p>
+      </footer>
+    </article>
+  </div>
+</Base>
+
+<script>
+  document.querySelectorAll('[data-print]').forEach((button) => {
+    button.addEventListener('click', () => window.print());
+  });
+</script>
+
+<style>
+  @page {
+    size: letter;
+    margin: 0.5in;
+  }
+
+  .page {
+    background: var(--color-ice-50);
+    padding: calc(var(--header-h) + clamp(24px, 4vw, 48px)) 0 clamp(56px, 8vw, 104px);
+  }
+  .toolbar {
+    max-width: 816px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 20px;
+  }
+  .toolbar-title {
+    color: var(--color-navy-700);
+    font-weight: 500;
+  }
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px 20px;
+  }
+  .slashes,
+  .sl {
+    color: var(--color-blue-500);
+    white-space: pre;
+  }
+
+  /* ---------- The sheet: 8.5 × 11in, half-inch margins ---------- */
+  .sheet {
+    --ink: #0e1c2b;
+    width: min(100% - 2 * var(--gutter), 816px);
+    margin-inline: auto;
+    padding: 48px;
+    background: var(--color-white);
+    color: var(--ink);
+    border: 1px solid var(--color-line);
+    border-radius: 4px;
+    box-shadow: 8px 24px 60px -28px rgba(18, 40, 59, 0.3);
+    font-size: 13px;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .m {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+  .sheet-top {
+    margin: -48px -48px 0;
+    padding: 40px 48px 30px;
+    background-color: var(--color-white);
+    background-image: var(--dots);
+    background-size: 20px 20px;
+    border-bottom: 1px solid var(--color-navy-900);
+  }
+  .sheet-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .sheet-place {
+    color: var(--color-navy-700);
+  }
+  .positioning {
+    margin-top: 26px;
+    font-size: 31px;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    color: var(--color-navy-900);
+    max-width: 22em;
+    text-wrap: balance;
+  }
+  .block-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--color-navy-700);
+    margin-bottom: 10px;
+  }
+  .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-blue-500);
+  }
+  .caps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 28px;
+    border-top: 1px solid var(--color-line-strong);
+  }
+  .caps li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 6px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--color-line);
+    break-inside: avoid;
+  }
+  .cap-index,
+  .step-index {
+    color: var(--color-blue-500);
+    padding-top: 2px;
+  }
+  .caps h3 {
+    font-size: 14px;
+    line-height: 1.25;
+    font-weight: 600;
+    color: var(--color-navy-900);
+  }
+  .caps p {
+    margin-top: 3px;
+    color: var(--color-muted);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-top: 1px solid var(--color-navy-900);
+  }
+  .steps li {
+    position: relative;
+    padding: 12px 8px 0 0;
+    display: grid;
+    gap: 3px;
+  }
+  .steps li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -4px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-navy-900);
+  }
+  .step-name {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--color-navy-900);
+    line-height: 1.2;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 28px;
+  }
+  .split-right {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+  }
+  .commitments {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-line-strong);
+  }
+  .commitments li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 6px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--color-line);
+    font-weight: 600;
+    color: var(--color-navy-900);
+  }
+  .people {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-line-strong);
+  }
+  .people li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .person-name {
+    font-weight: 600;
+    color: var(--color-navy-900);
+  }
+  .person-role {
+    color: var(--color-muted);
+  }
+  .advisors-line {
+    margin-top: 8px;
+    color: var(--color-muted);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 10px;
+  }
+  .sheet-foot {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-navy-900);
+  }
+  .contact {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 24px;
+  }
+  .contact dt {
+    color: var(--color-muted);
+    margin-bottom: 2px;
+  }
+  .contact dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--color-navy-900);
+    overflow-wrap: anywhere;
+  }
+  .legal {
+    margin-top: 14px;
+    color: var(--color-muted);
+    font-size: 8.5px;
+  }
+
+  /* Narrow screens: one column. Print keeps the two-column sheet. */
+  @media screen and (max-width: 700px) {
+    .sheet {
+      padding: 24px;
+      font-size: 14px;
+    }
+    .sheet-top {
+      margin: -24px -24px 0;
+      padding: 24px;
+    }
+    .positioning {
+      font-size: 24px;
+    }
+    .caps,
+    .split,
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+      border-top: 0;
+      border-left: 1px solid var(--color-navy-900);
+      gap: 12px;
+    }
+    .steps li {
+      padding: 0 0 0 16px;
+      grid-template-columns: 24px minmax(0, 1fr);
+    }
+    .steps li::before {
+      left: -4px;
+      top: 5px;
+    }
+    .caps p,
+    .caps h3,
+    .step-name {
+      font-size: 14px;
+    }
+    .m {
+      font-size: 11px;
+    }
+  }
+  @media screen and (min-width: 701px) {
+    .sheet {
+      min-height: 1056px;
+    }
+  }
+
+  @media print {
+    .page {
+      padding: 0;
+      background: none;
+    }
+    .toolbar {
+      display: none;
+    }
+    .sheet {
+      width: 100%;
+      /* Letter minus the 0.5in page margins. */
+      height: 10in;
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      gap: 0.27in;
+      color: #000;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    .sheet-top {
+      margin: 0;
+      padding: 0.25in 0.25in 0.22in;
+      border: 1px solid var(--color-navy-900);
+    }
+    .caps p,
+    .person-role,
+    .advisors-line,
+    .contact dt,
+    .legal {
+      color: #2b3a47;
+    }
+  }
+</style>

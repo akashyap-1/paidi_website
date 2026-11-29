@@ -1,0 +1,215 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SkylineSvg from '../components/SkylineSvg.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import Placeholder from '../components/Placeholder.astro';
+import FrostCard from '../components/FrostCard.astro';
+import HudLabel from '../components/HudLabel.astro';
+import BracketButton from '../components/BracketButton.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { seo, servicesPage, services } from '../content/site';
+
+let counter = 0;
+const groups = services.map((group) => ({
+  ...group,
+  items: group.items.map((item) => ({ ...item, index: String(++counter).padStart(2, '0') })),
+}));
+---
+
+<Base title={seo.pages.services.title} description={seo.pages.services.description}>
+  <PageHero path="Services" headline={servicesPage.headline} accent={servicesPage.headlineAccent} subhead={servicesPage.subhead}>
+    <div class="hero-skyline" slot="background" aria-hidden="true">
+      <SkylineSvg id="svc" layers={['far', 'mid']} fit="xMaxYMax slice" />
+    </div>
+  </PageHero>
+
+  <div class="groups section-ice">
+    {
+      groups.map((group) => (
+        <section class="group" id={group.id} aria-label={group.label}>
+          <div class="wrap group-grid">
+            <div class="group-intro">
+              <SectionLabel as="h2" text={group.label} />
+              <p class="group-lede" data-reveal>
+                <Placeholder value={group.intro} />
+              </p>
+            </div>
+            <ul class="cards" data-stagger>
+              {group.items.map((item, itemIndex) => (
+                <FrostCard as="li" interactive class="card" data-reveal>
+                  {item.hud && itemIndex % 2 === 0 && (
+                    <HudLabel text={item.hud} meta dx={44} dy={38} side="left" class="card-hud" style="left:0;top:58%;" />
+                  )}
+                  <p class="mono card-index">{`BUILD_${item.index}`}</p>
+                  <h3 class="title-card">{item.title}</h3>
+                  <p class="card-text">{item.description}</p>
+                  <p class="mono mono-sm card-works">
+                    <span class="card-works-label">Works with</span>
+                    {item.worksWith.join(' · ')}
+                  </p>
+                </FrostCard>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <section class="works" aria-label={servicesPage.worksWithLabel}>
+    <div class="wrap works-inner">
+      <SectionLabel as="h2" text={servicesPage.worksWithLabel} class="works-label" />
+      <ul class="works-list mono mono-lg" data-reveal>
+        {servicesPage.worksWith.map((tool) => <li>{tool}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="callout-section section-ice">
+    <div class="wrap">
+      <FrostCard class="callout" data-reveal>
+        <h2 class="display-section callout-text">{servicesPage.callout.text}</h2>
+        <BracketButton href={servicesPage.callout.link.href}>{servicesPage.callout.link.label}</BracketButton>
+      </FrostCard>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .hero-skyline {
+    position: absolute;
+    z-index: -2;
+    right: 0;
+    bottom: 0;
+    width: min(100%, 1100px);
+    height: 100%;
+    opacity: 0.3;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+  }
+
+  .groups {
+    padding-block: clamp(24px, 4vw, 56px);
+  }
+  .group {
+    padding-block: clamp(48px, 6vw, 88px);
+  }
+  .group + .group {
+    border-top: 1px solid var(--color-line);
+  }
+  .group-grid {
+    display: grid;
+    gap: 32px;
+  }
+  .group-lede {
+    font-size: clamp(22px, 2.3vw, 32px);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    font-weight: 500;
+    color: var(--color-navy-900);
+    max-width: 18ch;
+  }
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .cards :global(.card) {
+    padding: clamp(22px, 2.2vw, 32px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 250px;
+  }
+  .cards :global(.card-hud) {
+    display: none;
+  }
+  .card-index {
+    color: var(--color-blue-500);
+    margin-bottom: auto;
+    padding-bottom: 24px;
+  }
+  .card-text {
+    color: var(--color-muted);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .card-works {
+    margin-top: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-line);
+    color: var(--color-navy-700);
+    line-height: 1.6;
+  }
+  .card-works-label {
+    display: block;
+    color: var(--color-muted);
+  }
+  @media (min-width: 640px) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+  @media (min-width: 1100px) {
+    .group-grid {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: clamp(40px, 5vw, 88px);
+      align-items: start;
+    }
+    .group-intro {
+      position: sticky;
+      top: calc(var(--header-h) + 40px);
+    }
+    .cards :global(.card-hud) {
+      display: block;
+    }
+  }
+
+  .works {
+    border-top: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-white);
+  }
+  .works-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px clamp(32px, 6vw, 96px);
+    padding-block: clamp(36px, 4.5vw, 56px);
+  }
+  .works-inner :global(.works-label) {
+    margin-bottom: 0;
+  }
+  .works-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 0;
+    color: var(--color-navy-900);
+  }
+  .works-list li + li::before {
+    content: "·";
+    margin: 0 14px;
+    color: var(--color-blue-500);
+  }
+
+  .callout-section {
+    padding-block: clamp(56px, 7vw, 104px);
+  }
+  .callout-section :global(.callout) {
+    padding: clamp(28px, 4vw, 56px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 40px;
+  }
+</style>

@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import Placeholder from '../components/Placeholder.astro';
+import BookingEmbed from '../components/BookingEmbed.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { seo, contactPage, brand } from '../content/site';
+import { CONTACT_EMAIL, mailto } from '../lib/env';
+---
+
+<Base title={seo.pages.contact.title} description={seo.pages.contact.description}>
+  <PageHero path="Contact" headline={contactPage.headline} accent={contactPage.headlineAccent} measure="9em" />
+
+  <section class="section section-ice contact">
+    <div class="wrap contact-grid">
+      <div class="contact-col" id="book">
+        <SectionLabel text={contactPage.book.label} />
+        <h2 class="display-section col-title">{contactPage.book.headline}</h2>
+        <p class="lede col-line"><Placeholder value={contactPage.book.line} /></p>
+        <BookingEmbed />
+
+        <dl class="details">
+          <div>
+            <dt class="mono"><span class="slashes" aria-hidden="true">// </span>{contactPage.emailLabel}</dt>
+            <dd>
+              {
+                CONTACT_EMAIL ? (
+                  <a class="text-link" href={mailto()}>
+                    {CONTACT_EMAIL}
+                  </a>
+                ) : (
+                  <Placeholder value={brand.emailPending} />
+                )
+              }
+            </dd>
+          </div>
+          <div>
+            <dt class="mono"><span class="slashes" aria-hidden="true">// </span>{contactPage.locationLabel}</dt>
+            <dd>{brand.city}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="contact-col contact-form" id="message">
+        <SectionLabel text={contactPage.message.label} />
+        <h2 class="display-section col-title">{contactPage.message.headline}</h2>
+        <p class="lede col-line"><Placeholder value={contactPage.message.line} /></p>
+        <ContactForm />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact-grid {
+    display: grid;
+    gap: clamp(64px, 8vw, 96px);
+  }
+  .col-title {
+    margin-bottom: 14px;
+  }
+  .col-line {
+    margin-bottom: clamp(24px, 3vw, 40px);
+    max-width: 34ch;
+  }
+  .details {
+    margin: clamp(40px, 5vw, 72px) 0 0;
+    padding-top: 28px;
+    border-top: 1px solid var(--color-line-strong);
+    display: grid;
+    gap: 22px;
+  }
+  .details dt {
+    color: var(--color-navy-700);
+    margin-bottom: 6px;
+  }
+  .details dd {
+    margin: 0;
+    font-size: clamp(18px, 1.6vw, 22px);
+    color: var(--color-navy-900);
+    font-weight: 500;
+  }
+  .slashes {
+    color: var(--color-blue-500);
+    white-space: pre;
+  }
+  @media (min-width: 1000px) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: clamp(56px, 8vw, 128px);
+      align-items: start;
+    }
+  }
+</style>

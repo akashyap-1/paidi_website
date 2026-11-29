@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import Headline from '../components/Headline.astro';
+import PersonCard from '../components/PersonCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { seo, aboutPage, team, members, advisors } from '../content/site';
+---
+
+<Base title={seo.pages.about.title} description={seo.pages.about.description}>
+  <PageHero path="About" headline={aboutPage.headline} accent={aboutPage.headlineAccent} subhead={aboutPage.intro} measure="9.5em" />
+
+  <section class="section section-ice" id="team" aria-labelledby="team-title">
+    <div class="wrap">
+      <SectionLabel text={aboutPage.teamLabel} />
+      <Headline value={aboutPage.teamHeadline} id="team-title" class="display-section team-headline" />
+      <div class="leads" data-stagger>
+        {team.map((person) => <PersonCard person={person} variant="lead" />)}
+      </div>
+
+      {
+        members.length > 0 && (
+          <div class="members">
+            <SectionLabel as="h2" text={aboutPage.membersLabel} />
+            <div class="members-grid" data-stagger>
+              {members.map((person) => (
+                <PersonCard person={person} variant="member" />
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section" id="advisors" aria-labelledby="advisors-title">
+    <div class="wrap advisors-grid">
+      <div>
+        <SectionLabel text={aboutPage.advisorsLabel} />
+        <Headline value={aboutPage.advisorsHeadline} id="advisors-title" class="display-section" />
+      </div>
+      <div class="advisors-list" data-stagger>
+        {advisors.map((person) => <PersonCard person={person} variant="advisor" />)}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .section :global(.team-headline) {
+    max-width: 14ch;
+    margin-bottom: clamp(40px, 5vw, 72px);
+  }
+  .leads {
+    display: grid;
+    gap: 40px 24px;
+  }
+  .members {
+    margin-top: clamp(72px, 9vw, 128px);
+    padding-top: clamp(36px, 4vw, 56px);
+    border-top: 1px solid var(--color-line);
+  }
+  .members-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 280px));
+    gap: 32px 24px;
+  }
+  .advisors-grid {
+    display: grid;
+    gap: 40px;
+  }
+  .advisors-list {
+    border-bottom: 1px solid var(--color-line);
+  }
+  @media (min-width: 700px) {
+    .leads {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(24px, 4vw, 64px);
+      max-width: 1040px;
+    }
+  }
+  @media (min-width: 1000px) {
+    .advisors-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(48px, 6vw, 96px);
+      align-items: start;
+    }
+  }
+</style>

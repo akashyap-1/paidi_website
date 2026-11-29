@@ -1,0 +1,254 @@
+---
+/**
+ * A person. Three sizes:
+ *   lead     large 4:5 portrait with a frosted name plate over the bottom edge
+ *   member   the same treatment, smaller
+ *   advisor  text-forward: a small round photo (or initials), name, role, LinkedIn
+ * A missing photo renders a frosted panel with initials and PHOTO_PENDING.
+ */
+import { Image } from 'astro:assets';
+import Placeholder from './Placeholder.astro';
+import Icon from './Icon.astro';
+import type { Person } from '../content/site';
+import { teamPhoto, initials } from '../lib/assets';
+import { plain } from '../lib/placeholder';
+import { url } from '../lib/url';
+
+interface Props {
+  person: Person;
+  variant?: 'lead' | 'member' | 'advisor';
+}
+
+const { person, variant = 'lead' } = Astro.props;
+const photo = teamPhoto(person.id);
+const name = plain(person.name);
+const hasLinkedIn = person.linkedin !== 'TODO' && person.linkedin.trim() !== '';
+const portraitWidth = variant === 'lead' ? 640 : 420;
+---
+
+<article class:list={['person', `person-${variant}`]} data-reveal>
+  {
+    variant === 'advisor' ? (
+      <div class="avatar">
+        {photo?.kind === 'optimized' && <Image src={photo.image} alt="" width={144} height={144} loading="lazy" />}
+        {photo?.kind === 'public' && <img src={url(photo.src)} alt="" width="72" height="72" loading="lazy" decoding="async" />}
+        {!photo && <span class="avatar-initials" aria-hidden="true">{initials(name)}</span>}
+      </div>
+    ) : (
+      <div class="portrait">
+        {photo?.kind === 'optimized' && (
+          <Image
+            class="portrait-img"
+            src={photo.image}
+            alt={`Portrait of ${name}`}
+            width={portraitWidth}
+            height={Math.round(portraitWidth * 1.25)}
+            widths={[320, 480, portraitWidth, portraitWidth * 2]}
+            sizes={variant === 'lead' ? '(min-width: 900px) 40vw, 92vw' : '(min-width: 900px) 24vw, 60vw'}
+            loading="lazy"
+          />
+        )}
+        {photo?.kind === 'public' && (
+          <img class="portrait-img" src={url(photo.src)} alt={`Portrait of ${name}`} width="640" height="800" loading="lazy" decoding="async" />
+        )}
+        {
+          !photo && (
+            <div class="portrait-pending" role="img" aria-label={`Photo of ${name} to come`}>
+              <span class="pending-initials" aria-hidden="true">
+                {initials(name)}
+              </span>
+              <span class="mono mono-sm pending-note" aria-hidden="true">
+                PHOTO_PENDING
+              </span>
+            </div>
+          )
+        }
+        <div class="portrait-tint" aria-hidden="true" />
+      </div>
+    )
+  }
+
+  <div class:list={['plate', variant !== 'advisor' && 'frost']}>
+    <div class="plate-main">
+      <h3 class="person-name"><Placeholder value={person.name} /></h3>
+      <p class="mono person-role"><Placeholder value={person.role} /></p>
+      {person.bio && <p class="person-bio"><Placeholder value={person.bio} /></p>}
+    </div>
+    {
+      hasLinkedIn ? (
+        <a class="linkedin" href={person.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${name} on LinkedIn`}>
+          <Icon name="linkedin" size={18} />
+        </a>
+      ) : (
+        <span class="linkedin linkedin-off" role="link" aria-disabled="true" aria-label={`${name} on LinkedIn (link to come)`}>
+          <Icon name="linkedin" size={18} />
+        </span>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .person {
+    position: relative;
+  }
+
+  /* ---------- Portrait (lead and member) ---------- */
+  .portrait {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--color-ice-50);
+  }
+  .portrait :global(.portrait-img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.85);
+    transition: filter 0.6s var(--ease), transform 0.9s var(--ease);
+  }
+  /* Gentle navy duotone on hover. */
+  .portrait-tint {
+    position: absolute;
+    inset: 0;
+    background: var(--color-navy-700);
+    mix-blend-mode: color;
+    opacity: 0;
+    transition: opacity 0.6s var(--ease);
+    pointer-events: none;
+  }
+  .person:hover .portrait-tint {
+    opacity: 0.55;
+  }
+  .person:hover .portrait :global(.portrait-img) {
+    filter: saturate(0.6) contrast(1.05);
+    transform: scale(1.02);
+  }
+  .portrait-pending {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background-color: var(--color-ice-50);
+    background-image:
+      radial-gradient(80% 70% at 0% 0%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%),
+      linear-gradient(160deg, var(--color-ice-50) 0%, var(--color-blue-100) 100%);
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+  }
+  .pending-initials {
+    font-size: clamp(64px, 9vw, 128px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--color-navy-700);
+    opacity: 0.28;
+    margin-bottom: 18%;
+  }
+  .pending-note {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    color: var(--color-navy-700);
+  }
+
+  .plate {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .person-lead .plate,
+  .person-member .plate {
+    position: relative;
+    margin: -64px 16px 0;
+    padding: 18px 20px 20px;
+    background: rgba(255, 255, 255, 0.72);
+  }
+  .person-name {
+    font-size: clamp(22px, 2.2vw, 30px);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+  }
+  .person-role {
+    margin-top: 8px;
+    color: var(--color-navy-700);
+  }
+  .person-bio {
+    margin-top: 12px;
+    color: var(--color-muted);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .person-member .person-name {
+    font-size: 20px;
+  }
+  .person-member .plate {
+    margin: -52px 12px 0;
+    padding: 14px 16px 16px;
+  }
+
+  .linkedin {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -6px -8px 0 0;
+    color: var(--color-navy-900);
+    border-radius: 4px;
+    transition: color 0.3s var(--ease), background-color 0.3s var(--ease);
+  }
+  a.linkedin:hover {
+    color: var(--color-blue-500);
+    background: rgba(207, 227, 238, 0.5);
+  }
+  .linkedin-off {
+    color: var(--color-muted);
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* ---------- Advisor ---------- */
+  .person-advisor {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+    padding: 24px 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--color-ice-50);
+    border: 1px solid var(--color-line);
+    display: grid;
+    place-items: center;
+  }
+  .avatar :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.85);
+  }
+  .avatar-initials {
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    color: var(--color-navy-700);
+  }
+  .person-advisor .plate {
+    align-items: center;
+  }
+  .person-advisor .person-name {
+    font-size: clamp(20px, 1.8vw, 24px);
+  }
+  .person-advisor .linkedin {
+    margin: 0;
+  }
+</style>

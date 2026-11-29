@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import SkylineSvg from '../components/SkylineSvg.astro';
+import Button from '../components/Button.astro';
+import { seo, notFound } from '../content/site';
+---
+
+<Base title={seo.pages.notFound.title} description={seo.pages.notFound.description} noindex>
+  <section class="lost dot-grid" aria-labelledby="lost-title">
+    <div class="wrap lost-inner">
+      <h1 class="lost-code" id="lost-title"><span data-scramble>{notFound.code}</span></h1>
+      <p class="lede lost-text">{notFound.text}</p>
+      <Button href={notFound.link.href} arrow>{notFound.link.label}</Button>
+    </div>
+    <div class="lost-skyline" aria-hidden="true">
+      <SkylineSvg id="lost" layers={['far', 'mid']} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    position: relative;
+    min-height: max(88svh, 620px);
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-white);
+    overflow: clip;
+    isolation: isolate;
+  }
+  .lost::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(238, 245, 250, 0.9) 100%);
+  }
+  .lost-inner {
+    padding-top: calc(var(--header-h) + clamp(56px, 10vw, 140px));
+    position: relative;
+    z-index: 1;
+  }
+  .lost-code {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: clamp(30px, 6.6vw, 104px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--color-navy-900);
+    white-space: nowrap;
+  }
+  .lost-text {
+    margin: clamp(18px, 2.4vw, 32px) 0 clamp(24px, 3vw, 40px);
+  }
+  .lost-skyline {
+    margin-top: auto;
+    width: min(100%, 760px);
+    aspect-ratio: 1600 / 700;
+    align-self: flex-end;
+    opacity: 0.85;
+  }
+</style>

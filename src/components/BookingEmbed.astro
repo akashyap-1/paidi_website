@@ -1,0 +1,119 @@
+---
+/**
+ * Scheduling widget (Cal.com or Calendly, detected from PUBLIC_BOOKING_URL).
+ * Nothing from the scheduling service loads until the visitor clicks
+ * "Show available times". With no URL set, it shows BOOKING_LINK_PENDING and
+ * an email fallback.
+ */
+import Button from './Button.astro';
+import BracketButton from './BracketButton.astro';
+import FrostCard from './FrostCard.astro';
+import { contactPage } from '../content/site';
+import { BOOKING_URL, bookingProvider, mailto } from '../lib/env';
+
+const b = contactPage.book;
+const provider = BOOKING_URL ? bookingProvider(BOOKING_URL) : 'other';
+
+function embedUrl(link: string): string {
+  try {
+    const parsed = new URL(link);
+    if (provider === 'cal') parsed.searchParams.set('embed', 'true');
+    if (provider === 'calendly') {
+      parsed.searchParams.set('embed_type', 'Inline');
+      parsed.searchParams.set('hide_gdpr_banner', '1');
+    }
+    return parsed.toString();
+  } catch {
+    return link;
+  }
+}
+---
+
+{
+  BOOKING_URL ? (
+    <div class="booking" data-booking data-src={embedUrl(BOOKING_URL)} data-title={b.headline}>
+      <div class="booking-start" data-booking-start>
+        <Button class="js-only" data-booking-show arrow>
+          {b.showTimes}
+        </Button>
+        <BracketButton href={BOOKING_URL} target="_blank" rel="noopener noreferrer">
+          {b.openNewTab}
+        </BracketButton>
+      </div>
+      <div class="booking-frame" data-booking-frame hidden />
+    </div>
+  ) : (
+    <FrostCard class="booking-pending">
+      <p class="mono pending-label">
+        <span class="pending-dot" aria-hidden="true" />
+        {b.pendingLabel}
+      </p>
+      <p class="pending-text">{b.pendingText}</p>
+      <BracketButton href={mailto('Intro call')}>{b.pendingCta}</BracketButton>
+    </FrostCard>
+  )
+}
+
+<script>
+  const booking = document.querySelector<HTMLElement>('[data-booking]');
+  const show = booking?.querySelector<HTMLButtonElement>('[data-booking-show]');
+  const frame = booking?.querySelector<HTMLElement>('[data-booking-frame]');
+
+  if (booking && show && frame) {
+    show.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = booking.dataset.src ?? '';
+      iframe.title = booking.dataset.title ?? 'Booking';
+      iframe.loading = 'lazy';
+      iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      frame.append(iframe);
+      frame.hidden = false;
+      show.hidden = true;
+      iframe.focus();
+    });
+  }
+</script>
+
+<style>
+  .booking-start {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+  .booking-frame {
+    margin-top: 24px;
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--color-white);
+  }
+  .booking-frame :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 720px;
+    border: 0;
+  }
+  :global(.booking-pending) {
+    padding: clamp(22px, 2.6vw, 32px);
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .pending-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-navy-700);
+  }
+  .pending-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-blue-300);
+  }
+  .pending-text {
+    color: var(--color-ink);
+    max-width: 34ch;
+  }
+</style>

@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import FaqItem from '../components/FaqItem.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { seo, faqPage, faq } from '../content/site';
+import { isTodo, plain } from '../lib/placeholder';
+
+// Structured data only for questions that have a real answer.
+const answered = faq.flatMap((group) => group.items).filter((item) => !isTodo(item.a));
+const jsonLd =
+  answered.length > 0
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: answered.map((item) => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: { '@type': 'Answer', text: plain(item.a) },
+          })),
+        },
+      ]
+    : [];
+---
+
+<Base title={seo.pages.faq.title} description={seo.pages.faq.description} jsonLd={jsonLd}>
+  <PageHero path="FAQ" headline={faqPage.headline} accent={faqPage.headlineAccent} measure="9em" />
+
+  <section class="section faq-section">
+    <div class="wrap faq-grid">
+      <nav class="faq-nav" aria-label="FAQ sections">
+        <ul>
+          {
+            faq.map((group, index) => (
+              <li>
+                <a href={`#${group.id}`} class="faq-nav-link">
+                  <span class="mono faq-nav-index" aria-hidden="true">{`_0${index + 1}`}</span>
+                  {group.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="faq-groups">
+        {
+          faq.map((group) => (
+            <section class="faq-group" id={group.id} aria-label={group.label}>
+              <SectionLabel as="h2" text={group.label} class="faq-group-label" />
+              <div class="faq-list">
+                {group.items.map((item) => (
+                  <FaqItem question={item.q} answer={item.a} />
+                ))}
+              </div>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand headline={faqPage.closing.headline} />
+</Base>
+
+<style>
+  .faq-grid {
+    display: grid;
+    gap: 40px;
+  }
+  .faq-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+  }
+  .faq-nav-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 0;
+    font-weight: 500;
+    color: var(--color-navy-900);
+    transition: color 0.3s var(--ease);
+  }
+  .faq-nav-link:hover {
+    color: var(--color-blue-500);
+  }
+  .faq-nav-index {
+    color: var(--color-blue-500);
+  }
+  .faq-group + .faq-group {
+    margin-top: clamp(56px, 7vw, 96px);
+  }
+  .faq-group :global(.faq-group-label) {
+    margin-bottom: 8px;
+  }
+  .faq-list {
+    border-top: 1px solid var(--color-line-strong);
+  }
+  @media (min-width: 1000px) {
+    .faq-grid {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+      gap: clamp(48px, 6vw, 96px);
+      align-items: start;
+    }
+    .faq-nav {
+      position: sticky;
+      top: calc(var(--header-h) + 40px);
+    }
+    .faq-nav ul {
+      display: grid;
+      gap: 0;
+      border-top: 1px solid var(--color-line);
+    }
+    .faq-nav li {
+      border-bottom: 1px solid var(--color-line);
+    }
+    .faq-nav-link {
+      width: 100%;
+      padding: 14px 0;
+    }
+  }
+</style>

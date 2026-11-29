@@ -28,6 +28,8 @@ export interface ServiceItem {
   title: string;
   description: string;
   worksWith: string[];
+  /** Optional short HUD note drawn with a leader line beside the card (desktop only). */
+  hud?: string;
 }
 
 export interface ServiceGroup {
@@ -311,6 +313,7 @@ export const services: ServiceGroup[] = [
         description:
           'After every meeting, a follow-up is drafted from the notes in the way you write. It learns from your edits, and you hit send.',
         worksWith: ['Gmail', 'Outlook', 'Zoom', 'Google Meet'],
+        hud: 'YOU HIT SEND',
       },
       {
         id: 'inbox',
@@ -353,6 +356,7 @@ export const services: ServiceGroup[] = [
         description:
           'Documents are checked against your own standards. Flags and suggested redlines go to a person, who accepts or rejects each one.',
         worksWith: ['Microsoft Word', 'Google Docs'],
+        hud: 'A PERSON DECIDES',
       },
       {
         id: 'report-drafting',
@@ -374,6 +378,7 @@ export const services: ServiceGroup[] = [
         description:
           'LinkedIn and newsletter drafts are written from what your team shipped or said that week, then queued for your approval.',
         worksWith: ['LinkedIn', 'Google Docs', 'Slack'],
+        hud: 'QUEUED, NOT POSTED',
       },
       {
         id: 'hiring-screen',
@@ -537,6 +542,7 @@ export const contactPage = {
     headline: 'Book an intro call',
     line: 'TODO[Contact page, one line under "Book an intro call"]: A short call, no preparation needed.',
     showTimes: 'Show available times',
+    openNewTab: 'Open in a new tab',
     pendingLabel: 'BOOKING_LINK_PENDING',
     pendingText: 'Online booking is being set up. Until then, email us and we will find a time.',
     pendingCta: 'Email us to book',
@@ -563,7 +569,9 @@ export const contactPage = {
     errorText: 'The message could not be sent from this page.',
     errorCta: 'Send it by email instead',
     devNotice: 'PUBLIC_FORM_ENDPOINT is not set. In production this form opens a prefilled email instead.',
-    noScript: 'This form needs JavaScript. You can reach us by email instead.',
+    noScript: 'With JavaScript off, this form opens your email app with the message filled in.',
+    mailtoNote: 'Your email app should now be open with the message ready to send.',
+    honeypot: 'Leave this field empty',
     errors: {
       required: 'This field is required.',
       email: 'Enter a valid email address, like name@company.com.',
@@ -591,6 +599,8 @@ export const onePager = {
     team: 'Team',
     contact: 'Contact',
   },
+  title: 'one-pager',
+  labels: { book: 'Book a call', email: 'Email', web: 'Web', advisors: 'Advisors' },
   download: 'Download PDF',
   print: 'Print',
   bookingPending: 'TODO[Set PUBLIC_BOOKING_URL]: Booking link to come',
