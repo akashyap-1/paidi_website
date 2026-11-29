@@ -54,6 +54,9 @@ const runY = hasLeader ? (dy as number) : 0;
     position: absolute;
     left: 0;
     top: 0;
+    width: 1px;
+    height: 1px;
+    max-width: none;
     overflow: visible;
   }
   .hud-line {
@@ -61,7 +64,6 @@ const runY = hasLeader ? (dy as number) : 0;
     stroke-width: 1;
     stroke-dasharray: 1;
     stroke-dashoffset: 0;
-    vector-effect: non-scaling-stroke;
   }
   .hud-dot {
     fill: var(--color-blue-500);
@@ -77,6 +79,7 @@ const runY = hasLeader ? (dy as number) : 0;
     white-space: nowrap;
     padding: 0 2px 6px;
     border-bottom: 1px solid var(--color-blue-500);
+    text-shadow: 0 0 3px #fff, 0 0 8px #fff, 0 0 14px #fff;
     top: var(--run-y);
     transform: translateY(-100%);
   }

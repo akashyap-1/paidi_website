@@ -1,0 +1,87 @@
+---
+/**
+ * Client logos only: no descriptions, links or project details.
+ * A missing logo file renders as a text wordmark in a dashed box.
+ */
+import { clients } from '../content/site';
+import { clientLogo } from '../lib/assets';
+import { url } from '../lib/url';
+
+interface Props {
+  /** "print" drops the hover treatment for the one-pager. */
+  variant?: 'web' | 'print';
+}
+
+const { variant = 'web' } = Astro.props;
+const items = clients.items.map((client) => ({ ...client, src: clientLogo(client.logo) }));
+---
+
+<ul class:list={['logos', `logos-${variant}`]} data-stagger>
+  {
+    items.map((client) => (
+      <li data-reveal={variant === 'web' ? '' : undefined}>
+        {client.src ? (
+          <img class="logo-img" src={url(client.src)} alt={client.name} height="40" loading="lazy" decoding="async" />
+        ) : (
+          <span class="logo-pending" title="Logo file to come">
+            {client.name}
+          </span>
+        )}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .logos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px clamp(28px, 5vw, 72px);
+  }
+  .logo-img {
+    height: 40px;
+    width: auto;
+    max-width: 220px;
+    object-fit: contain;
+  }
+  .logo-pending {
+    display: inline-flex;
+    align-items: center;
+    height: 56px;
+    padding: 0 22px;
+    border: 1px dashed var(--color-line-strong);
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: clamp(18px, 1.6vw, 22px);
+    letter-spacing: -0.01em;
+    color: var(--color-navy-900);
+    white-space: nowrap;
+  }
+  .logos-web .logo-img,
+  .logos-web .logo-pending {
+    filter: grayscale(1);
+    opacity: 0.7;
+    transition: filter 0.5s var(--ease), opacity 0.5s var(--ease);
+  }
+  .logos-web li:hover .logo-img,
+  .logos-web li:hover .logo-pending {
+    filter: none;
+    opacity: 1;
+  }
+  .logos-print {
+    gap: 8px 16px;
+  }
+  .logos-print .logo-img {
+    height: 22px;
+  }
+  .logos-print .logo-pending {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 13px;
+    border-radius: 4px;
+  }
+</style>

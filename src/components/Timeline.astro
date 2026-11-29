@@ -1,0 +1,128 @@
+---
+/**
+ * Five-step process on a hairline with dot nodes. Horizontal on desktop,
+ * vertical on small screens. Nodes fill navy in sequence as it scrolls into view.
+ */
+import Placeholder from './Placeholder.astro';
+import { process } from '../content/site';
+---
+
+<ol class="timeline" data-seq>
+  {
+    process.map((step, index) => (
+      <li class="step" style={`--n:${index}`}>
+        <span class="node" aria-hidden="true" />
+        <p class="mono step-index">{`_0${index + 1}`}</p>
+        <h3 class="title-card step-title">{step.short}</h3>
+        <p class="step-text">
+          <Placeholder value={step.summary} />
+        </p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    display: grid;
+    gap: 36px;
+    --node: 13px;
+  }
+  /* The hairline. */
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--node) / 2);
+    top: 6px;
+    bottom: 6px;
+    width: 1px;
+    background: var(--color-line-strong);
+  }
+  /* The navy run that follows the nodes as they fill. */
+  .timeline::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--node) / 2);
+    top: 6px;
+    bottom: 6px;
+    width: 1px;
+    background: var(--color-navy-900);
+    transform-origin: top left;
+  }
+  .step {
+    position: relative;
+    padding-left: 40px;
+  }
+  .node {
+    position: absolute;
+    left: 0;
+    top: 3px;
+    width: var(--node);
+    height: var(--node);
+    border-radius: 50%;
+    border: 1px solid var(--color-navy-900);
+    background: var(--color-navy-900);
+    z-index: 1;
+  }
+  .step-index {
+    color: var(--color-blue-500);
+    margin-bottom: 10px;
+  }
+  .step-title {
+    margin-bottom: 8px;
+  }
+  .step-text {
+    color: var(--color-muted);
+    font-size: 16px;
+    line-height: 1.55;
+    max-width: 34ch;
+  }
+
+  @media (min-width: 900px) {
+    .timeline {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0 clamp(20px, 2.4vw, 40px);
+    }
+    .timeline::before,
+    .timeline::after {
+      left: 0;
+      right: 0;
+      top: calc(var(--node) / 2);
+      bottom: auto;
+      width: auto;
+      height: 1px;
+    }
+    .step {
+      padding-left: 0;
+      padding-top: 44px;
+    }
+    .node {
+      top: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .node {
+      transition: background-color 0.5s var(--ease), box-shadow 0.5s var(--ease);
+      transition-delay: calc(var(--n) * 260ms + 150ms);
+    }
+    .timeline::after {
+      transition: transform 1.5s var(--ease) 0.1s;
+    }
+    :global(.js) .timeline:not(.is-in) .node {
+      background: var(--color-white);
+    }
+    :global(.js) .timeline:not(.is-in)::after {
+      transform: scaleY(0);
+    }
+    @media (min-width: 900px) {
+      :global(.js) .timeline:not(.is-in)::after {
+        transform: scaleX(0);
+      }
+    }
+  }
+</style>

@@ -56,7 +56,31 @@ function initReveals(): void {
     },
     { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
   );
-  targets.forEach((el) => revealObserver.observe(el));
+  // A fully clipped headline has no visible area to observe, so clip targets
+  // are released when their parent comes into view instead.
+  const clipParents = new Map<Element, HTMLElement[]>();
+  const clipObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        clipParents.get(entry.target)?.forEach((el) => el.classList.add('is-in'));
+        clipObserver.unobserve(entry.target);
+      }
+    },
+    { rootMargin: '0px 0px -14% 0px', threshold: 0 },
+  );
+
+  targets.forEach((el) => {
+    const parent = el.parentElement;
+    if (el.hasAttribute('data-clip') && parent) {
+      const group = clipParents.get(parent) ?? [];
+      group.push(el);
+      clipParents.set(parent, group);
+      clipObserver.observe(parent);
+    } else {
+      revealObserver.observe(el);
+    }
+  });
 
   const scrambleObserver = new IntersectionObserver(
     (entries) => {

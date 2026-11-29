@@ -1,10 +1,268 @@
 ---
 import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import Headline from '../components/Headline.astro';
+import Placeholder from '../components/Placeholder.astro';
+import LogoStrip from '../components/LogoStrip.astro';
+import FrostCard from '../components/FrostCard.astro';
+import BracketButton from '../components/BracketButton.astro';
+import Timeline from '../components/Timeline.astro';
+import TestimonialCard from '../components/TestimonialCard.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { seo } from '../content/site';
+import { seo, clients, buildPreview, services, processIntro, ethics, testimonials, brand } from '../content/site';
+import { absoluteUrl } from '../lib/url';
+
+const previewItems = services.flatMap((group) => group.items).slice(0, 4);
+const quotes = testimonials.items.filter((item) => !item.hidden);
+
+const rail = [
+  { id: 'top', label: 'Intro' },
+  { id: 'clients', label: 'Clients' },
+  { id: 'build', label: 'What we build' },
+  { id: 'process', label: 'How we work' },
+  { id: 'ethics', label: 'AI ethics' },
+  ...(quotes.length ? [{ id: 'testimonials', label: 'Testimonials' }] : []),
+  { id: 'start', label: 'Start' },
+];
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: brand.name,
+  legalName: brand.legalName,
+  url: absoluteUrl('/'),
+  description: seo.pages.home.description,
+  address: { '@type': 'PostalAddress', addressLocality: 'Philadelphia', addressRegion: 'PA', addressCountry: 'US' },
+};
 ---
 
-<Base title={seo.pages.home.title} description={seo.pages.home.description}>
-  <div style="height: 60vh"></div>
+<Base title={seo.pages.home.title} description={seo.pages.home.description} rail={rail} jsonLd={[organization]}>
+  <Hero />
+
+  <section class="clients" id="clients" aria-label={clients.label}>
+    <div class="wrap clients-inner">
+      <SectionLabel text={clients.label} class="clients-label" />
+      <LogoStrip />
+    </div>
+  </section>
+
+  <section class="section section-ice build" id="build" aria-labelledby="build-title">
+    <div class="wrap build-grid">
+      <div class="build-intro">
+        <SectionLabel text={buildPreview.label} />
+        <Headline value={buildPreview.headline} id="build-title" class="display-section" />
+        <div class="build-link" data-reveal>
+          <BracketButton href={buildPreview.link.href}>{buildPreview.link.label}</BracketButton>
+        </div>
+      </div>
+      <ul class="build-cards" data-stagger>
+        {
+          previewItems.map((item, index) => (
+            <FrostCard as="li" interactive class="build-card" data-reveal>
+              <p class="mono build-index">{`BUILD_0${index + 1}`}</p>
+              <h3 class="title-card">{item.title}</h3>
+              <p class="build-text">{item.description}</p>
+            </FrostCard>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section process" id="process" aria-labelledby="process-title">
+    <div class="wrap">
+      <SectionLabel text={processIntro.label} />
+      <Headline value={processIntro.headline} id="process-title" class="display-section process-headline" />
+      <Timeline />
+    </div>
+  </section>
+
+  <section class="section ethics" id="ethics" aria-labelledby="ethics-title" data-flash>
+    <div class="wrap">
+      <SectionLabel text={ethics.label} />
+      <Headline value={ethics.headline} id="ethics-title" class="display-page ethics-headline" />
+      <p class="ethics-because" data-reveal><Placeholder value={ethics.because} /></p>
+      <ol class="ethics-points" data-stagger>
+        {
+          ethics.teaser.map((point, index) => (
+            <li data-reveal>
+              <p class="mono ethics-index">{`_0${index + 1}`}</p>
+              <h3 class="title-card"><Placeholder value={point.title} /></h3>
+              <p class="ethics-text"><Placeholder value={point.body} /></p>
+            </li>
+          ))
+        }
+      </ol>
+      <div data-reveal>
+        <BracketButton href={ethics.teaserLink.href}>{ethics.teaserLink.label}</BracketButton>
+      </div>
+    </div>
+  </section>
+
+  {
+    quotes.length > 0 && (
+      <section class="section quotes" id="testimonials" aria-labelledby="quotes-title">
+        <div class="wrap">
+          <SectionLabel text={testimonials.label} />
+          <Headline value={testimonials.headline} id="quotes-title" class="display-section quotes-headline" />
+          <div class:list={['quotes-grid', `quotes-${Math.min(quotes.length, 3)}`]} data-stagger>
+            {quotes.map((item) => <TestimonialCard item={item} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
   <CtaBand />
 </Base>
+
+<style>
+  /* ---------- Clients ---------- */
+  .clients {
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-white);
+  }
+  .clients-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px clamp(32px, 6vw, 96px);
+    padding-block: clamp(36px, 4.5vw, 56px);
+  }
+  .clients-inner :global(.clients-label) {
+    margin-bottom: 0;
+  }
+
+  /* ---------- What we can build ---------- */
+  .build-grid {
+    display: grid;
+    gap: 48px;
+  }
+  .build-link {
+    margin-top: clamp(20px, 2.4vw, 32px);
+  }
+  .build-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .build-cards :global(.build-card) {
+    padding: clamp(22px, 2.2vw, 32px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 220px;
+  }
+  .build-index {
+    color: var(--color-blue-500);
+    margin-bottom: auto;
+    padding-bottom: 28px;
+  }
+  .build-text {
+    color: var(--color-muted);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  @media (min-width: 640px) {
+    .build-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+  @media (min-width: 1100px) {
+    .build-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(48px, 6vw, 96px);
+      align-items: start;
+    }
+    .build-intro {
+      position: sticky;
+      top: calc(var(--header-h) + 48px);
+    }
+  }
+
+  /* ---------- How we work ---------- */
+  .process :global(.process-headline) {
+    max-width: 17ch;
+    margin-bottom: clamp(48px, 6vw, 88px);
+  }
+
+  /* ---------- AI ethics ---------- */
+  .ethics {
+    border-top: 1px solid var(--color-line);
+  }
+  .ethics :global(.ethics-headline) {
+    max-width: 12ch;
+  }
+  .ethics-because {
+    margin-top: clamp(20px, 2.4vw, 32px);
+    font-size: clamp(20px, 2vw, 28px);
+    line-height: 1.35;
+    color: var(--color-blue-500);
+    max-width: 30ch;
+    font-weight: 500;
+  }
+  .ethics-points {
+    list-style: none;
+    margin: clamp(48px, 6vw, 88px) 0 clamp(28px, 3vw, 44px);
+    padding: 0;
+    display: grid;
+    border-top: 1px solid var(--color-line);
+  }
+  .ethics-points li {
+    padding: 28px 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .ethics-index {
+    color: var(--color-blue-500);
+    margin-bottom: 18px;
+  }
+  .ethics-text {
+    margin-top: 10px;
+    color: var(--color-muted);
+    font-size: 16px;
+    line-height: 1.55;
+    max-width: 34ch;
+  }
+  @media (min-width: 900px) {
+    .ethics-points {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--color-line);
+    }
+    .ethics-points li {
+      padding: 36px clamp(24px, 3vw, 48px) 44px;
+      border-bottom: 0;
+      border-left: 1px solid var(--color-line);
+    }
+    .ethics-points li:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+
+  /* ---------- Testimonials ---------- */
+  .quotes {
+    background: linear-gradient(180deg, var(--color-white) 0%, var(--color-ice-50) 55%);
+  }
+  .quotes :global(.quotes-headline) {
+    margin-bottom: clamp(36px, 4.5vw, 64px);
+  }
+  .quotes-grid {
+    display: grid;
+    gap: 20px;
+  }
+  @media (min-width: 800px) {
+    .quotes-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .quotes-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .quotes-1 {
+      max-width: 720px;
+    }
+  }
+</style>

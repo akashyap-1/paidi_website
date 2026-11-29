@@ -1,0 +1,76 @@
+---
+/**
+ * Static skyline: the same silhouettes as the particle version, filled with a
+ * dot pattern and outlined in dots. Used as the hero fallback (reduced motion,
+ * no WebGL, no JS, slow connections), on the 404 page and behind the Services hero.
+ */
+import { LAYERS, VIEW, toPath, type LayerId } from '../lib/skyline';
+
+interface Props {
+  /** Unique prefix for the SVG pattern ids on this page. */
+  id?: string;
+  layers?: LayerId[];
+  class?: string;
+  /** How the frame is fitted into its box. */
+  fit?: string;
+}
+
+const { id = 'sky', layers = ['far', 'mid', 'close'], class: className, fit = 'xMidYMax meet' } = Astro.props;
+
+const STYLE: Record<LayerId, { color: string; pitch: number; r: number; edge: number; gap: number; opacity: number }> = {
+  far: { color: '#cfe3ee', pitch: 8, r: 1.15, edge: 2.2, gap: 5.5, opacity: 0.95 },
+  mid: { color: '#8fbad3', pitch: 7, r: 1.2, edge: 2.6, gap: 4.6, opacity: 1 },
+  close: { color: '#1f4e79', pitch: 6, r: 1.25, edge: 3, gap: 5, opacity: 0.9 },
+};
+
+const shown = LAYERS.filter((layer) => layers.includes(layer.id));
+---
+
+<svg
+  class:list={['skyline-svg', className]}
+  viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
+  preserveAspectRatio={fit}
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    {
+      shown.map((layer) => {
+        const s = STYLE[layer.id];
+        return (
+          <pattern id={`${id}-${layer.id}`} width={s.pitch} height={s.pitch} patternUnits="userSpaceOnUse">
+            <circle cx={s.pitch / 2} cy={s.pitch / 2} r={s.r} fill={s.color} />
+          </pattern>
+        );
+      })
+    }
+  </defs>
+  {
+    shown.map((layer) => {
+      const s = STYLE[layer.id];
+      const filled = layer.shapes.filter((shape) => shape.closed).map(toPath).join('');
+      const lines = layer.shapes.filter((shape) => !shape.closed).map(toPath).join('');
+      return (
+        <g opacity={s.opacity} data-layer={layer.id}>
+          <path d={filled} fill={`url(#${id}-${layer.id})`} />
+          <path
+            d={filled + lines}
+            fill="none"
+            stroke={s.color}
+            stroke-width={s.edge}
+            stroke-linecap="round"
+            stroke-dasharray={`0 ${s.gap}`}
+          />
+        </g>
+      );
+    })
+  }
+</svg>
+
+<style>
+  .skyline-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>

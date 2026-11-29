@@ -67,10 +67,7 @@ function resolve(link: { label: string; href: string }): FooterLink {
     </div>
 
     <div class="legal mono mono-sm">
-      <p>
-        <span aria-hidden="true">// </span>© {brand.year}
-        {brand.legalName} · {brand.name} · {brand.city}
-      </p>
+      <p><span aria-hidden="true">// </span>{`© ${brand.year} ${brand.legalName} · ${brand.name} · ${brand.city}`}</p>
       <a href={url('/privacy/')} class="legal-link">Privacy</a>
     </div>
   </div>
