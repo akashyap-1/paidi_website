@@ -54,3 +54,77 @@ Each stage is pushed to `main` on GitHub when it is done.
   | `--muted` | `#4D5F6D` | `--color-mute` |
 
   `--blue-500` uses depth-6 rather than the lighter depth-5 so links and small labels pass WCAG AA on white.
+
+### Content and placeholders
+
+- **Placeholder format.** `TODO: text` or `TODO[note for the team]: text`. The text after the colon is what a production build shows, so every placeholder is written to read sensibly on a half-finished deploy. Where the brief gave an example line (hero, CTA band), that example is the interim text. Where the brief said the team must write the copy (ethics commitments, FAQ answers, bios), the interim text is neutral ("Commitment one", "Answer to come.") and no claim is invented.
+- **Hero headline is short on purpose.** "Practical AI for small teams." sets in two lines at every width and leaves the skyline clear. "Built in Philadelphia." moved to the subhead. A much longer headline will start to overlap the towers on laptops.
+- **Testimonials render as placeholders** ("Client quote to come."), two visible and one hidden, as the brief asked. No quote is invented. They should be replaced or hidden before launch; the section removes itself when every card is hidden.
+- **Service copy is first-draft, not placeholder,** as the brief asked. Group intro lines are placeholders.
+- **Three services carry a short HUD note** ("You hit send", "A person decides", "Queued, not posted") drawn with a leader line on desktop. This is the brief's "leader lines on two or three cards". The notes live in `site.ts` (`hud`).
+- **Home preview shows the first four services,** as specified: the two Communication and two Meetings items.
+- **FAQ structured data is not emitted yet.** It is generated from content and skips placeholder answers. All twelve answers are placeholders, so there is nothing to emit; it appears on its own as answers are written.
+- **No school, age, pricing, mission or client-project content** appears anywhere. `npm run verify` scans the built HTML for the banned words and for price-like strings.
+- **Ben Franklin Technology Partners** appears once, as the organisation in Jonathon Beschen's role line, with his title still to be added.
+
+### Design
+
+- **One approval card, slightly more opaque.** Frosted cards use the brief's `rgba(255,255,255,.55)`. The hero approval card uses `.74` because it sits on the densest part of the skyline and its text has to stay readable.
+- **Shadows fall down and to the right** everywhere (a small positive x offset was added to the brief's card shadow) to match the single upper-left light.
+- **Frosted glass is used only on:** the approval card, the service cards (home preview and Services), testimonial cards, the Services callout, person name plates, the booking-pending card and the form success state. The mobile menu overlay is frosted as the brief specifies. Nothing on the one-pager is frosted.
+- **The RGB-split flash** is on one section per page: the ethics section on Home and on Approach.
+- **Skyline composition.** The tall cluster sits in the right 40% of the frame so the headline never crosses a tower. The foreground layer is a suspension-bridge edge (centre) and a rooftop with a water tank (right). All silhouettes are hand-authored polygons in `src/lib/skyline.ts`.
+- **Tablet hero.** Between 768 and 1099px the skyline frame is larger and anchored to the right so the towers stay in view, and the foreground layer is dropped along with the HUD labels. Below 768px the particle count is 40% of desktop; tablets use 70%.
+- **HUD labels need room.** They appear from 1100px up.
+- **Section labels use an `h2`** where there is no separate headline (FAQ groups, Services groups, "Other members"), so the heading outline stays logical.
+- **Interior pages have a mono path line** (`// PAIDI / SERVICES`) above the headline for wayfinding. Not in the brief; it uses the brief's meta-line style.
+- **The Contact page has no CTA band,** since it is where every CTA leads.
+
+### Performance and accessibility
+
+- **The particle skyline runs in a Web Worker** on an `OffscreenCanvas`. Loading Three.js and compiling shaders on the main thread cost about 1.8s of blocking time in Lighthouse's mobile emulation (performance 72). In the worker the page stays responsive and the score is 94. Browsers without `OffscreenCanvas` run the same code on the main thread; without WebGL the static SVG stays.
+- **Three.js is about 129KB gzipped** and is the only large script. Everything else on Home is under 5KB. It loads after `load` plus an idle callback, and never on reduced motion, Save-Data or 2G/3G connections.
+- **The hero headline does not wait for anything.** It is plain HTML and its entrance is a CSS-only partial wipe, so it is the LCP element and paints at once.
+- **Fonts are limited to the Latin and Latin Extended subsets.** The "→" in one service title is outside those subsets and falls back to the system font.
+- **Team photos:** `src/assets/team/` is optimized by Astro's `<Image />`. `public/team/` (the path in the brief) also works but is served unoptimized, because Astro cannot process files in `public/`.
+- **Mobile menu** is a native `<dialog>` opened with `showModal()`: Esc, focus return and an inert background come from the browser, with an explicit Tab wrap added. Without JavaScript the MENU link jumps to the footer navigation.
+- **The contact form without JavaScript** posts to `mailto:` with the browser's own validation.
+
+### One-pager
+
+- **"Download PDF"** links to `paidi-one-pager.pdf` when that file exists at build time and falls back to `window.print()` when it does not. A separate `[ PRINT ]` button always prints. The PDF is committed in `public/` so the link works even when CI cannot run Chromium.
+- **Capability descriptions are cut to their first sentence** on the sheet so everything fits one Letter page.
+
+## Verification record
+
+Run on the production build served under `/paidi_website/` on 2026-11-29.
+
+| Check | Result |
+|---|---|
+| `astro check` and `npm run build` | 0 errors, 0 warnings, 0 hints; 9 pages |
+| Links, assets, fonts, PDF under the sub-path | all resolve (`npm run verify`) |
+| Console errors | none on any page at 375, 768, 1280, 1920 |
+| Horizontal scroll | none at any width |
+| Reduced motion | all content visible at once; particle skyline not loaded; static SVG shown |
+| JavaScript disabled | headline, navigation, content and footer readable; static skyline shown; form falls back to `mailto:` |
+| Keyboard | menu overlay (open, focus trap, Esc, scroll lock, focus return), accordions, form validation, form success and error states |
+| Tap targets at 375px | all at least 44px |
+| Banned words, "high school", "student", `$` | none in built HTML |
+| Home JavaScript | 134KB gzipped in total (budget 200KB) |
+| GitHub Actions build (Linux) | passing |
+
+### Lighthouse (mobile emulation, CLI v13)
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|
+| `/` | 94 | 100 | 100 | 100 | 1.5s | 290ms | 0 |
+| `/about/` | 94 | 100 | 100 | 100 | 1.4s | 290ms | 0 |
+
+The LCP element on Home is the hero `<h1>`, not the canvas. These were measured on the build laptop with software WebGL. An earlier run of `/about/` scored 100 with 0ms blocking time, so expect a few points of run-to-run variation.
+
+### Not verified
+
+- **Real devices.** Everything above ran in headless Chromium. Safari, Firefox and physical phones were not tested.
+- **The live form and booking paths.** No endpoint or booking URL is configured, so the form post was tested against a stand-in endpoint and the Cal.com/Calendly embed was not exercised against the real services.
+- **Real photos and logos.** None were supplied, so the photo and logo treatments were only seen in their placeholder state.
+- **The deploy step.** GitHub Pages is not enabled, so the workflow has only been seen building, not deploying.

@@ -76,7 +76,10 @@ for (const width of widths) {
     const page = await context.newPage();
     await page.goto(server.url(route), { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
-    if (!flag('nojs')) {
+    if (flag('nojs')) {
+      // Let the CSS-only headline wipe finish.
+      await page.waitForTimeout(1300);
+    } else {
       if (!flag('fold')) await settle(page);
       // Let the skyline assemble and the entrance transitions finish.
       await page.waitForTimeout(name === 'home' ? 3600 : 1500);
