@@ -1,6 +1,9 @@
 /**
  * Particle Philadelphia skyline (Three.js Points, three depth layers).
- * Loaded lazily after first paint; the static SVG stays in place until this is ready.
+ *
+ * This module has no DOM dependencies, so it can run inside a Web Worker on an
+ * OffscreenCanvas (the normal path, see skyline.worker.ts) or on the main
+ * thread as a fallback. The page drives it through the small handle it returns.
  */
 import {
   BufferAttribute,
@@ -150,17 +153,23 @@ const FRAGMENT = /* glsl */ `
 `;
 
 export interface SkylineOptions {
-  /** 1 on desktop; about 0.4 on small screens. */
+  /** 1 on desktop; less on smaller screens. */
   density: number;
-  /** The close layer is dropped on mobile. */
+  /** The close layer is dropped on small screens. */
   layers: LayerId[];
 }
 
 export interface SkylineHandle {
+  /** Size of the frame in CSS px, plus the device pixel ratio. */
+  resize(width: number, height: number, dpr: number): void;
+  /** Pointer position, each axis from -1 to 1 across the viewport. */
+  pointer(x: number, y: number): void;
+  /** Draw only while the hero is on screen and the tab is in front. */
+  run(on: boolean): void;
   destroy(): void;
 }
 
-export function mountSkyline(canvas: HTMLCanvasElement, stage: HTMLElement, options: SkylineOptions): SkylineHandle | null {
+export function createSkyline(canvas: HTMLCanvasElement | OffscreenCanvas, options: SkylineOptions): SkylineHandle | null {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
@@ -230,34 +239,11 @@ export function mountSkyline(canvas: HTMLCanvasElement, stage: HTMLElement, opti
     groups.push({ group, material, style });
   }
 
-  let width = 0;
-  let height = 0;
   let pxPerUnit = 1;
-  const resize = () => {
-    width = stage.clientWidth;
-    height = stage.clientHeight;
-    if (!width || !height) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(width, height, false);
-    pxPerUnit = width / VIEW.w;
-    for (const { material } of groups) material.uniforms.uScale!.value = pxPerUnit * dpr;
-  };
-  resize();
-  const resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(stage);
-
   // Pointer parallax: far moves least, close moves most, 12px at the limit.
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-  const onPointer = (event: PointerEvent) => {
-    if (event.pointerType === 'touch') return;
-    pointer.tx = (event.clientX / window.innerWidth) * 2 - 1;
-    pointer.ty = (event.clientY / window.innerHeight) * 2 - 1;
-  };
-  window.addEventListener('pointermove', onPointer, { passive: true });
 
   let running = false;
-  let visible = true;
   let frame = 0;
   let startTime = 0;
 
@@ -282,31 +268,28 @@ export function mountSkyline(canvas: HTMLCanvasElement, stage: HTMLElement, opti
     frame = requestAnimationFrame(tick);
   };
 
-  const setRunning = (next: boolean) => {
-    if (next === running) return;
-    running = next;
-    if (running) frame = requestAnimationFrame(tick);
-    else cancelAnimationFrame(frame);
-  };
-
-  // Only draw while the hero is on screen and the tab is in front.
-  const visibility = new IntersectionObserver(([entry]) => {
-    visible = Boolean(entry?.isIntersecting);
-    setRunning(visible && !document.hidden);
-  });
-  visibility.observe(stage);
-  const onVisibility = () => setRunning(visible && !document.hidden);
-  document.addEventListener('visibilitychange', onVisibility);
-
-  setRunning(true);
-
   return {
+    resize(width, height, dpr) {
+      if (!width || !height) return;
+      const ratio = Math.min(dpr || 1, 2);
+      renderer.setPixelRatio(ratio);
+      renderer.setSize(width, height, false);
+      pxPerUnit = width / VIEW.w;
+      for (const { material } of groups) material.uniforms.uScale!.value = pxPerUnit * ratio;
+    },
+    pointer(x, y) {
+      pointer.tx = x;
+      pointer.ty = y;
+    },
+    run(on) {
+      if (on === running) return;
+      running = on;
+      if (running) frame = requestAnimationFrame(tick);
+      else cancelAnimationFrame(frame);
+    },
     destroy() {
-      setRunning(false);
-      resizeObserver.disconnect();
-      visibility.disconnect();
-      document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('pointermove', onPointer);
+      running = false;
+      cancelAnimationFrame(frame);
       for (const { group, material } of groups) {
         group.traverse((object) => {
           if (object instanceof Points) object.geometry.dispose();

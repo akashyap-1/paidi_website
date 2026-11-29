@@ -43,11 +43,16 @@ import { seo, notFound } from '../content/site';
   .lost-code {
     font-family: var(--font-mono);
     font-weight: 500;
-    font-size: clamp(30px, 6.6vw, 104px);
-    line-height: 1;
+    font-size: clamp(34px, 10.4vw, 62px);
+    line-height: 1.05;
     letter-spacing: -0.03em;
     color: var(--color-navy-900);
-    white-space: nowrap;
+  }
+  @media (min-width: 700px) {
+    .lost-code {
+      font-size: clamp(44px, 6.6vw, 104px);
+      white-space: nowrap;
+    }
   }
   .lost-text {
     margin: clamp(18px, 2.4vw, 32px) 0 clamp(24px, 3vw, 40px);

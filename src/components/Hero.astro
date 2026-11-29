@@ -115,13 +115,18 @@ const at = (point: { x: number; y: number }) => `left:${(point.x / VIEW.w) * 100
     if (!slow && hasWebGL()) {
       const start = async () => {
         try {
-          const { mountSkyline } = await import('../scripts/skyline3d.ts');
-          const small = window.matchMedia('(max-width: 767px)').matches;
-          const handle = mountSkyline(canvas, sink, {
-            density: small ? 0.4 : 1,
-            layers: small ? ['far', 'mid'] : ['far', 'mid', 'close'],
-          });
-          if (handle) stage.classList.add('is-live');
+          const { startSkyline } = await import('../scripts/skyline-controller.ts');
+          const phone = window.matchMedia('(max-width: 767px)').matches;
+          const compact = window.matchMedia('(max-width: 1099px)').matches;
+          await startSkyline(
+            canvas,
+            sink,
+            {
+              density: phone ? 0.4 : compact ? 0.7 : 1,
+              layers: compact ? ['far', 'mid'] : ['far', 'mid', 'close'],
+            },
+            () => stage.classList.add('is-live'),
+          );
         } catch {
           // The static skyline stays in place.
         }
@@ -227,7 +232,7 @@ const at = (point: { x: number; y: number }) => `left:${(point.x / VIEW.w) * 100
   }
   .hero-sub {
     margin-top: clamp(18px, 2.6vh, 30px);
-    max-width: 30em;
+    max-width: 27em;
     color: var(--color-ink);
   }
   .hero-ctas {
@@ -259,6 +264,8 @@ const at = (point: { x: number; y: number }) => `left:${(point.x / VIEW.w) * 100
   .approval-card {
     width: 204px;
     padding: 12px 14px 14px;
+    /* A little more opaque than the other frosted cards: it sits on the busiest part of the skyline. */
+    background: rgba(255, 255, 255, 0.74);
   }
   .approval-label {
     display: flex;
@@ -344,7 +351,7 @@ const at = (point: { x: number; y: number }) => `left:${(point.x / VIEW.w) * 100
     transform: translateY(3px);
   }
 
-  @media (max-width: 767px) {
+  @media (max-width: 1099px) {
     /* Fewer particles and no close layer on small screens; the fallback matches. */
     .stage-sink :global([data-layer="close"]) {
       display: none;
@@ -374,6 +381,16 @@ const at = (point: { x: number; y: number }) => `left:${(point.x / VIEW.w) * 100
     .approval-card {
       width: 264px;
       padding: 14px 16px 16px;
+    }
+  }
+
+  /* Tablets: a larger frame anchored right, so the tall cluster stays in view. */
+  @media (min-width: 768px) and (max-width: 1099px) {
+    .hero-stage {
+      left: auto;
+      right: 0;
+      width: max(100%, 1400px);
+      transform: none;
     }
   }
 

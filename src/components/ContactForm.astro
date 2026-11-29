@@ -129,7 +129,7 @@ const showDevNotice = import.meta.env.DEV && !FORM_ENDPOINT;
     const button = form.querySelector<HTMLButtonElement>('[data-submit]')!;
     const buttonLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
     const idleLabel = buttonLabel.textContent ?? '';
-    const { endpoint = '', email = '', msgRequired = '', msgEmail = '', msgSelect = '', labelSending = '' } = form.dataset;
+    const { msgRequired = '', msgEmail = '', msgSelect = '', labelSending = '' } = form.dataset;
 
     type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
     const fields = Array.from(form.querySelectorAll<Field>('input[required], textarea[required], select[required]'));
@@ -197,6 +197,8 @@ const showDevNotice = import.meta.env.DEV && !FORM_ENDPOINT;
         return;
       }
 
+      const endpoint = form.dataset.endpoint ?? '';
+      const email = form.dataset.email ?? '';
       const payload: LeadPayload = {
         name: read('name'),
         email: read('email'),

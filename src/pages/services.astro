@@ -195,7 +195,7 @@ const groups = services.map((group) => ({
     gap: 8px 0;
     color: var(--color-navy-900);
   }
-  .works-list li + li::before {
+  .works-list li:not(:last-child)::after {
     content: "·";
     margin: 0 14px;
     color: var(--color-blue-500);
