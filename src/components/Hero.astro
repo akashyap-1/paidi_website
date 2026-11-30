@@ -123,7 +123,7 @@ const at = (point: { x: number; y: number }) => `left:${(point.x / VIEW.w) * 100
             sink,
             {
               kind: 'skyline',
-              density: phone ? 0.4 : compact ? 0.7 : 1,
+              density: phone ? 0.62 : compact ? 0.7 : 1,
               layers: compact ? ['far', 'mid'] : ['far', 'mid', 'close'],
             },
             () => stage.classList.add('is-live'),
@@ -363,6 +363,43 @@ const at = (point: { x: number; y: number }) => `left:${(point.x / VIEW.w) * 100
     /* Fewer particles and no close layer on small screens; the fallback matches. */
     .stage-sink :global([data-layer="close"]) {
       display: none;
+    }
+  }
+
+  /*
+   * Phones: the frame is about twice the screen width and anchored to the right,
+   * so City Hall, Liberty Place and the Comcast towers all sit inside the screen.
+   * It is raised off the bottom so the approval card covers only the ground, and
+   * it fades out exactly at the two screen edges rather than at the frame's own.
+   */
+  @media (max-width: 767px) {
+    .hero {
+      --stage-w: min(190vw, 1000px);
+      /* How far the frame runs past the right edge of the screen. */
+      --stage-over: calc(var(--stage-w) * 0.016);
+    }
+    .hero-stage {
+      left: auto;
+      right: calc(var(--stage-over) * -1);
+      bottom: 56px;
+      width: var(--stage-w);
+      transform: none;
+    }
+    .stage-sink {
+      --edge-l: calc(var(--stage-w) + var(--stage-over) - 100vw);
+      --edge-r: calc(var(--stage-w) - var(--stage-over));
+      -webkit-mask-image:
+        linear-gradient(90deg, transparent var(--edge-l), #000 calc(var(--edge-l) + 30px), #000 calc(var(--edge-r) - 26px), transparent var(--edge-r)),
+        linear-gradient(180deg, #000 0, #000 80%, transparent 100%);
+      mask-image:
+        linear-gradient(90deg, transparent var(--edge-l), #000 calc(var(--edge-l) + 30px), #000 calc(var(--edge-r) - 26px), transparent var(--edge-r)),
+        linear-gradient(180deg, #000 0, #000 80%, transparent 100%);
+    }
+    .hero-content {
+      padding-bottom: calc(var(--stage-w) * 0.4375 + 40px);
+    }
+    .approval-slot {
+      bottom: 40px;
     }
   }
 

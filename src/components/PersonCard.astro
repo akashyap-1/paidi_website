@@ -3,8 +3,10 @@
  * A person. Three sizes:
  *   lead     large 4:5 portrait with a frosted name plate over the bottom edge
  *   member   the same treatment, smaller
- *   advisor  text-forward: a small round photo (or initials), name, role, LinkedIn
- * A missing photo renders a frosted panel with initials and PHOTO_PENDING.
+ *   advisor  text only: name, role, LinkedIn. A small round photo appears only
+ *            if a file for that person exists; advisors are shown without one.
+ * A missing lead or member photo renders a frosted panel with initials and
+ * PHOTO_PENDING.
  */
 import { Image } from 'astro:assets';
 import Placeholder from './Placeholder.astro';
@@ -26,14 +28,15 @@ const hasLinkedIn = person.linkedin !== 'TODO' && person.linkedin.trim() !== '';
 const portraitWidth = variant === 'lead' ? 640 : 420;
 ---
 
-<article class:list={['person', `person-${variant}`]} data-reveal>
+<article class:list={['person', `person-${variant}`, variant === 'advisor' && !photo && 'person-plain']} data-reveal>
   {
     variant === 'advisor' ? (
-      <div class="avatar">
-        {photo?.kind === 'optimized' && <Image src={photo.image} alt="" width={144} height={144} loading="lazy" />}
-        {photo?.kind === 'public' && <img src={url(photo.src)} alt="" width="72" height="72" loading="lazy" decoding="async" />}
-        {!photo && <span class="avatar-initials" aria-hidden="true">{initials(name)}</span>}
-      </div>
+      photo && (
+        <div class="avatar">
+          {photo.kind === 'optimized' && <Image src={photo.image} alt="" width={144} height={144} loading="lazy" />}
+          {photo.kind === 'public' && <img src={url(photo.src)} alt="" width="72" height="72" loading="lazy" decoding="async" />}
+        </div>
+      )
     ) : (
       <div class="portrait">
         {photo?.kind === 'optimized' && (
@@ -240,11 +243,8 @@ const portraitWidth = variant === 'lead' ? 640 : 420;
     object-fit: cover;
     filter: saturate(0.85);
   }
-  .avatar-initials {
-    font-weight: 600;
-    font-size: 22px;
-    letter-spacing: -0.01em;
-    color: var(--color-navy-700);
+  .person-plain {
+    grid-template-columns: minmax(0, 1fr);
   }
   .person-advisor .plate {
     align-items: center;

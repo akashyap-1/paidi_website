@@ -23,7 +23,15 @@ const items = clients.items.map((client) => ({ ...client, src: clientLogo(client
     items.map((client) => (
       <li data-reveal={variant === 'web' ? '' : undefined}>
         {client.src ? (
-          <img class="logo-img" src={url(client.src)} alt={client.name} height="40" loading="lazy" decoding="async" />
+          <img
+            class="logo-img"
+            src={url(client.src)}
+            alt={client.name}
+            height="40"
+            style={client.scale ? `--scale:${client.scale}` : undefined}
+            loading="lazy"
+            decoding="async"
+          />
         ) : (
           <span class="logo-pending" title="Logo file to come">
             {client.name}
@@ -49,9 +57,10 @@ const items = clients.items.map((client) => ({ ...client, src: clientLogo(client
     justify-content: space-evenly;
   }
   .logo-img {
-    height: 40px;
+    /* --scale evens out wide wordmarks and tall, compact marks. */
+    height: calc(var(--logo-h, 40px) * var(--scale, 1));
     width: auto;
-    max-width: 220px;
+    max-width: 240px;
     object-fit: contain;
   }
   .logo-pending {
@@ -82,7 +91,7 @@ const items = clients.items.map((client) => ({ ...client, src: clientLogo(client
     gap: 8px 16px;
   }
   .logos-print .logo-img {
-    height: 22px;
+    --logo-h: 20px;
   }
   .logos-print .logo-pending {
     height: 30px;

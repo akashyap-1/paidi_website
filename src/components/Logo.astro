@@ -1,57 +1,41 @@
 ---
 /**
- * The PAIDI mark and wordmark.
+ * The PAIDI lockup: the bell mark and the wordmark, as one image.
  *
- * To swap in the real logo: replace the <span class="logo-mark"> below with the
- * SVG (or an <img src={url('/brand/logo.svg')} />). Nothing else needs to change.
+ * Files live in public/brand/. `logo.png` is the navy original; `logo-light.png`
+ * is the same artwork in white for the navy footer. To change the logo, replace
+ * those two files (keep the proportions, or update RATIO below).
  */
 import { brand } from '../content/site';
+import { url } from '../lib/url';
 
 interface Props {
   /** "light" is for the navy footer. */
   tone?: 'dark' | 'light';
+  /** Height of the lockup in CSS pixels. */
   size?: number;
 }
 
-const { tone = 'dark', size = 28 } = Astro.props;
+/** Width divided by height of the lockup file. */
+const RATIO = 743 / 192;
+
+const { tone = 'dark', size = 32 } = Astro.props;
+const file = tone === 'light' ? '/brand/logo-light.png' : '/brand/logo.png';
 ---
 
-<span class:list={['logo', `logo-${tone}`]} style={`--logo-size:${size}px`}>
-  <span class="logo-mark" aria-hidden="true"></span>
-  <span class="logo-word">{brand.name}</span>
-</span>
+<img
+  class="logo"
+  src={url(file)}
+  alt={brand.name}
+  width={Math.round(size * RATIO)}
+  height={size}
+  decoding="async"
+/>
 
 <style>
   .logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--color-navy-900);
-  }
-  .logo-light {
-    color: var(--color-white);
-  }
-  .logo-mark {
-    width: var(--logo-size);
-    height: var(--logo-size);
-    display: grid;
-    place-items: center;
-    border: 1px dashed currentColor;
-    border-radius: 6px;
-    font-family: var(--font-mono);
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 0;
-    line-height: 1;
-  }
-  /* Drawn in CSS so the placeholder word is not part of the link text. */
-  .logo-mark::before {
-    content: "LOGO";
-  }
-  .logo-word {
-    font-weight: 700;
-    font-size: calc(var(--logo-size) * 0.68);
-    letter-spacing: 0.08em;
-    line-height: 1;
+    display: block;
+    flex: none;
+    max-width: none;
   }
 </style>

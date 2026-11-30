@@ -93,7 +93,7 @@ const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
     bad.forEach((line) => fail(`${route}: failed request ${line}`));
     await page.close();
   }
-  for (const asset of ['/paidi-one-pager.pdf', '/og.png', '/favicon.svg', '/sitemap-index.xml', '/robots.txt']) {
+  for (const asset of ['/paidi-one-pager.pdf', '/og.png', '/favicon.png', '/sitemap-index.xml', '/robots.txt']) {
     const status = await check(server.url(asset));
     if (status >= 400) fail(`missing asset ${asset} (${status})`);
   }

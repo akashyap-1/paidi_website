@@ -1,6 +1,6 @@
 /**
  * Shared Open Graph image, generated at build time as a static PNG:
- * navy type on white with the dot grid, the PAIDI wordmark and the tagline.
+ * navy type on white with the dot grid, the PAIDI logo and the tagline.
  * To override it, delete this file and add public/og.png (1200×630).
  */
 import type { APIRoute } from 'astro';
@@ -8,6 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import satori from 'satori';
 import sharp from 'sharp';
+import path from 'node:path';
 import { brand, hero, seo } from '../content/site';
 import { plain } from '../lib/placeholder';
 
@@ -16,6 +17,9 @@ const font = (file: string) => readFile(require.resolve(`@fontsource/${file}`));
 
 const WIDTH = 1200;
 const HEIGHT = 630;
+/** The logo is drawn 64px tall; its file is 743 x 192. */
+const LOGO_HEIGHT = 64;
+const LOGO_WIDTH = Math.round((LOGO_HEIGHT * 743) / 192);
 
 type Node = { type: string; props: Record<string, unknown> };
 const el = (type: string, style: Record<string, unknown>, children?: unknown): Node => ({
@@ -29,6 +33,9 @@ export const GET: APIRoute = async () => {
     font('figtree/files/figtree-latin-700-normal.woff'),
     font('ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff'),
   ]);
+
+  const logo = await readFile(path.resolve(process.cwd(), 'public/brand/logo.png'));
+  const logoSrc = `data:image/png;base64,${logo.toString('base64')}`;
 
   const tree = el(
     'div',
@@ -45,7 +52,7 @@ export const GET: APIRoute = async () => {
     },
     [
       el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
-        el('div', { display: 'flex', fontSize: 44, fontWeight: 700, letterSpacing: '0.08em' }, brand.name),
+        { type: 'img', props: { src: logoSrc, alt: brand.name, width: LOGO_WIDTH, height: LOGO_HEIGHT } },
         el(
           'div',
           { display: 'flex', fontFamily: 'IBM Plex Mono', fontSize: 20, letterSpacing: '0.04em', color: '#1f4e79' },

@@ -309,8 +309,9 @@ export function createSkyline(canvas: HTMLCanvasElement | OffscreenCanvas, optio
       pointer.ty = y;
       cursor.tx = fx;
       cursor.ty = fy;
-      if (!cursor.placed) {
-        // First contact: start at the pointer instead of sweeping in from off screen.
+      if (!cursor.placed || (active && cursor.target === 0 && cursor.strength < 0.15)) {
+        // First contact, or contact after the particles have settled: start at
+        // the pointer instead of sweeping in from wherever it was last.
         cursor.x = fx;
         cursor.y = fy;
         cursor.placed = true;

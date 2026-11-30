@@ -91,6 +91,8 @@ export interface Client {
   name: string;
   /** File name inside public/logos/, without extension (svg or png). */
   logo: string;
+  /** Height relative to the other logos. Use above 1 for tall, compact marks. Default 1. */
+  scale?: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -166,7 +168,7 @@ export const clients = {
   /** Add more clients here. Logos only: no descriptions, links or project details. */
   items: [
     { name: 'Carenostics', logo: 'carenostics' },
-    { name: 'Moberg Analytics', logo: 'moberg' },
+    { name: 'Moberg Analytics', logo: 'moberg', scale: 1.35 },
   ] as Client[],
 };
 
@@ -256,17 +258,23 @@ export const ethics = {
 export const testimonials = {
   label: 'What clients say',
   headline: 'TODO[Home, testimonials headline]: In their words.',
-  /** Never invent a quote. Set `hidden: true` on a card to keep it off the site. */
+  /**
+   * Never invent a quote. Every card is hidden until real, approved quotes
+   * arrive: fill one in and delete its `hidden: true` line to show it. The whole
+   * section stays off the site while no card is visible.
+   */
   items: [
     {
       quote: 'TODO[Real client quote, used with permission]: Client quote to come.',
       name: 'TODO[Client name]: Client name',
       role: 'TODO[Client title and company]: Title, Company',
+      hidden: true,
     },
     {
       quote: 'TODO[Real client quote, used with permission]: Client quote to come.',
       name: 'TODO[Client name]: Client name',
       role: 'TODO[Client title and company]: Title, Company',
+      hidden: true,
     },
     {
       quote: 'TODO[Real client quote, used with permission]: Client quote to come.',
@@ -436,24 +444,22 @@ export const team: Person[] = [
     id: 'advik',
     name: 'Advik Kashyap',
     role: 'Co-founder & CEO',
-    bio: 'TODO[One-line bio for Advik]: One-line bio to come.',
-    linkedin: 'TODO',
+    linkedin: 'https://www.linkedin.com/in/advik-kashyap-74585b319/',
   },
   {
     id: 'neel',
     name: 'Neel Srinivasan',
     role: 'Co-founder & CTO',
-    bio: 'TODO[One-line bio for Neel]: One-line bio to come.',
-    linkedin: 'TODO',
+    linkedin: 'https://www.linkedin.com/in/neel-srinivasan-967ab3370/',
   },
 ];
 
 export const members: Person[] = [
   {
     id: 'raphy',
-    name: 'TODO[Confirm full name]: Raphy',
+    name: 'Raphael Muthu',
     role: 'Growth & Product Associate',
-    linkedin: 'TODO',
+    linkedin: 'https://www.linkedin.com/in/raphael-muthu-9293a2452/',
   },
 ];
 
@@ -462,13 +468,13 @@ export const advisors: Person[] = [
     id: 'kanishka',
     name: 'Kanishka Rao',
     role: 'CEO, Carenostics',
-    linkedin: 'TODO',
+    linkedin: 'https://www.linkedin.com/in/kanishkarao/',
   },
   {
     id: 'beschen',
     name: 'Jonathon Beschen',
-    role: "TODO[Add Jonathon's title in front, in the form 'Title, Ben Franklin Technology Partners']: Ben Franklin Technology Partners",
-    linkedin: 'TODO',
+    role: 'Managing Director, Ben Franklin Technology Partners',
+    linkedin: 'https://www.linkedin.com/in/jonathonbeschen/',
   },
 ];
 

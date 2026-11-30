@@ -31,7 +31,7 @@ const TYPES = {
 export function detectBase() {
   const index = path.join(DIST, 'index.html');
   if (!existsSync(index)) return '/';
-  const match = /href="([^"]*?)favicon\.svg"/.exec(readFileSync(index, 'utf8'));
+  const match = /href="([^"]*?)favicon\.png"/.exec(readFileSync(index, 'utf8'));
   return match?.[1] || '/';
 }
 

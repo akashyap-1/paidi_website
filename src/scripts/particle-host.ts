@@ -52,7 +52,7 @@ export async function startScene(canvas: HTMLCanvasElement, frame: HTMLElement, 
   }).observe(frame);
 
   // The pointer is read anywhere on the page and sent at most once per frame.
-  let last: { clientX: number; clientY: number; active: boolean } | null = null;
+  let last: { clientX: number; clientY: number; active: boolean; touch: boolean } | null = null;
   let queued = false;
   const flush = () => {
     queued = false;
@@ -61,9 +61,10 @@ export async function startScene(canvas: HTMLCanvasElement, frame: HTMLElement, 
     if (init.kind === 'skyline') {
       // Parallax across the viewport; the particles part where the cursor is in the frame.
       const inside = last.active && last.clientY > rect.top - 160 && last.clientY < rect.bottom + 40;
+      // A finger gets no parallax: it would make the whole skyline jump on every tap.
       send.pointer(
-        (last.clientX / window.innerWidth) * 2 - 1,
-        (last.clientY / window.innerHeight) * 2 - 1,
+        last.touch ? 0 : (last.clientX / window.innerWidth) * 2 - 1,
+        last.touch ? 0 : (last.clientY / window.innerHeight) * 2 - 1,
         ((last.clientX - rect.left) / rect.width) * VIEW.w,
         ((last.clientY - rect.top) / rect.height) * VIEW.h,
         inside,
@@ -76,19 +77,37 @@ export async function startScene(canvas: HTMLCanvasElement, frame: HTMLElement, 
       send.pointer(x, y, 0, 0, near);
     }
   };
-  const track = (event: PointerEvent, active: boolean) => {
-    last = { clientX: event.clientX, clientY: event.clientY, active };
+  const set = (clientX: number, clientY: number, active: boolean, touch: boolean) => {
+    last = { clientX, clientY, active, touch };
     if (!queued) {
       queued = true;
       requestAnimationFrame(flush);
     }
   };
+
+  // Mouse and pen. Touch is handled below: its pointer events are cancelled the
+  // moment the page starts to scroll, which is exactly when a finger is moving.
+  const track = (event: PointerEvent, active: boolean) => {
+    if (event.pointerType === 'touch') return;
+    set(event.clientX, event.clientY, active, false);
+  };
   window.addEventListener('pointermove', (event) => track(event, true), { passive: true });
   window.addEventListener('pointerdown', (event) => track(event, true), { passive: true });
-  // A finger lifting, or the mouse leaving the window, lets the particles settle.
+  // A pen lifting, or the mouse leaving the window, lets the particles settle.
   window.addEventListener('pointerup', (event) => event.pointerType !== 'mouse' && track(event, false), { passive: true });
   window.addEventListener('pointercancel', (event) => track(event, false), { passive: true });
   document.documentElement.addEventListener('pointerleave', (event) => track(event, false), { passive: true });
+
+  // Touch events keep arriving while the page scrolls, so the particles part
+  // under the finger as it passes over them and settle when it lifts.
+  const touch = (event: TouchEvent) => {
+    const finger = event.touches[0];
+    if (finger) set(finger.clientX, finger.clientY, true, true);
+    else if (last) set(last.clientX, last.clientY, false, true);
+  };
+  for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) {
+    window.addEventListener(type, touch, { passive: true });
+  }
   // Scrolling moves the scene under a still cursor, so re-send the position.
   window.addEventListener(
     'scroll',

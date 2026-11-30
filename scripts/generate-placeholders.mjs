@@ -104,15 +104,18 @@ for (const client of site.clients.items) {
     assets.push(`\`public/logos/${client.logo}.svg\` (or \`.png\`): ${client.name} logo. Until it exists the site shows a text wordmark in a dashed box.`);
   }
 }
-for (const person of [...site.team, ...site.members, ...site.advisors]) {
+// Only the two founders have portraits. Other members and advisors are shown as
+// text, so a missing photo for them is not something the site is waiting on.
+for (const person of site.team) {
   const found = ['jpg', 'jpeg', 'png', 'webp'].some((ext) => has('src', 'assets', 'team', `${person.id}.${ext}`) || has('public', 'team', `${person.id}.${ext}`));
   if (!found) {
     assets.push(`\`src/assets/team/${person.id}.jpg\` (optimized) or \`public/team/${person.id}.jpg\`: photo of ${person.name.replace(PATTERN, '')}. Until it exists the site shows initials and \`PHOTO_PENDING\`.`);
   }
 }
-if (!has('public', 'brand', 'logo.svg')) {
-  assets.push('`public/brand/logo.svg`: the real logo. Until then a dashed "LOGO" square is shown. Swap it in `src/components/Logo.astro` (one file).');
+if (!has('public', 'brand', 'logo.png')) {
+  assets.push('`public/brand/logo.png` and `public/brand/logo-light.png`: the PAIDI logo, in navy and in white for the footer.');
 }
+assets.push('Optional: a photo of ' + site.members.map((person) => person.name.replace(PATTERN, '')).join(', ') + ' (`src/assets/team/<id>.jpg`). Other members are shown as text until one is added.');
 assets.push('Open Graph image: generated at build by `src/pages/og.png.ts`. To use a designed image instead, delete that file and add `public/og.png` (1200 × 630).');
 
 // Environment variables.
@@ -157,7 +160,7 @@ for (const page of order) {
 out.push('');
 out.push('## Testimonials');
 out.push('');
-out.push('`testimonials.items` holds three placeholder cards (the third is hidden). No quote on the site is real yet. Before launch, either replace each with a real quote the client has approved, or set `hidden: true` on every card: the section disappears when no card is visible.');
+out.push('`testimonials.items` holds three placeholder cards, all hidden, so the testimonials section is off the site. When a client approves a quote, fill in a card and delete its `hidden: true` line; the section comes back as soon as one card is visible.');
 out.push('');
 out.push('## LinkedIn links');
 out.push('');
@@ -179,8 +182,7 @@ for (const [name, text] of ENV) out.push(`| \`${name}\` | ${envSet(name) ? 'set'
 out.push('');
 out.push('## Facts to confirm');
 out.push('');
-out.push('- **Raphy**: full name (`members[0].name`).');
-out.push("- **Jonathon Beschen**: title (`advisors[1].role`). Ben Franklin Technology Partners appears only as part of his title.");
+out.push('- **Ben Franklin Technology Partners** appears only as part of an advisor title, never as a partner or client.');
 out.push('- **Privacy page**: have the notice reviewed, then remove the "Draft notice" line (`privacyPage.reviewNote`).');
 out.push('- **Services copy**: the ten capability descriptions are first drafts written from the brief. They are not marked `TODO`, so read them once.');
 out.push('- **Hero HUD coordinates and "EST. 2026"**: taken from the brief (`hero.meta`).');
